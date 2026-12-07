@@ -173,6 +173,40 @@ body.playing #bg { opacity: .35; }
 @keyframes starPop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
 #over.win #over-title { color: var(--green); text-shadow: 0 0 26px var(--green), .06em .06em 0 #004a28; }
 #countdown { flex-direction: column; gap: 10px; }
+#countdown.banner span { font-size: clamp(20px, 6vmin, 46px); color: var(--yellow); text-shadow: .08em .08em 0 #8a3c00, 0 0 .4em #ff9100; animation: cdPop 2.2s ease-out both; }
+/* ---------- Tienda ---------- */
+.shop-panel { width: min(760px, calc(100% - 16px)); }
+.shop-coins { display: flex; align-items: center; gap: 8px; font-family: var(--pixel); font-size: clamp(14px, 2.4vw, 20px); color: var(--yellow); text-shadow: 0 0 10px rgba(255, 234, 0, .6); }
+.shop-coins canvas, .shop-row canvas { width: 28px; height: 28px; }
+.shop-list { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.shop-row {
+  display: grid; grid-template-columns: 32px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px;
+  border-radius: 10px; background: rgba(10, 2, 26, .9); border: 2px solid rgba(157, 78, 221, .55);
+}
+.shop-name { font-family: var(--pixel); font-size: clamp(10px, 1.5vw, 12px); line-height: 1.3; color: #fff; }
+.shop-desc { font-size: clamp(17px, 2.2vw, 20px); line-height: 1; color: var(--text-soft); text-transform: none; }
+.pips { display: flex; gap: 3px; }
+.pips i { width: 10px; height: 14px; border: 2px solid var(--neon-2); background: rgba(0, 0, 0, .5); }
+.pips i.on { background: var(--green); border-color: #fff; box-shadow: 0 0 6px var(--green); }
+.shop-own { font-family: var(--pixel); font-size: 12px; color: var(--cyan); min-width: 34px; text-align: center; }
+.buy-btn { min-height: 42px; min-width: 92px; padding: 4px 10px; font-family: var(--pixel); font-size: 11px; border-radius: 9px; color: #0b0117; background: linear-gradient(135deg, #ffea00, #ff9100); border: 2px solid #fff; box-shadow: 0 4px 0 #8a3c00; }
+.buy-btn:disabled { background: #2e0854; color: var(--text-soft); border-color: var(--neon-2); box-shadow: 0 4px 0 #050010; opacity: .6; cursor: not-allowed; }
+.buy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #8a3c00; }
+@media (max-width: 560px) { .shop-row { grid-template-columns: 28px 1fr auto; } .shop-row .pips, .shop-row .shop-own { grid-column: 2; } }
+/* ---------- Objetos en el HUD ---------- */
+.hud-items { display: flex; gap: 6px; flex: none; }
+.hud-item { position: relative; width: 42px; height: 42px; border-radius: 10px; background: rgba(16, 0, 43, .85); border: 2px solid var(--neon-2); display: flex; align-items: center; justify-content: center; }
+.hud-item canvas { width: 26px; height: 26px; }
+.hud-item b { position: absolute; right: -5px; bottom: -5px; min-width: 18px; padding: 2px 3px; border-radius: 6px; font-family: var(--pixel); font-size: 9px; font-weight: 400; background: var(--neon); color: #fff; }
+.hud-item kbd { position: absolute; left: -4px; top: -6px; font-family: var(--pixel); font-size: 8px; padding: 2px 3px; border-radius: 4px; background: #000; color: var(--yellow); }
+#scr-game.touch .hud-item kbd { display: none; }
+.hud-item:disabled { opacity: .3; }
+.hud-item.on { border-color: var(--green); box-shadow: 0 0 14px var(--green); }
+@media (max-width: 560px) { .hud-item { width: 36px; height: 36px; } }
+#btn-shop { display: inline-flex; align-items: center; gap: 6px; }
+#btn-shop[hidden] { display: none; }
+.coin-ico { width: 18px; height: 18px; }
+#over-extra { margin: 0; color: var(--green); font-size: clamp(21px, 3.2vw, 26px); line-height: 1.05; }
 #countdown .sub { font-family: var(--pixel); font-size: clamp(11px, 2.6vmin, 18px); line-height: 1.4; color: var(--cyan); text-shadow: 0 0 10px var(--cyan), 2px 2px 0 #000; animation: fadeIn .3s both; }
 .cigs { display: flex; flex-direction: column; gap: 2px; }
 .cigs i { display: block; width: 20px; height: 4px; background: linear-gradient(90deg, #ff9800 0 30%, #f8fafc 30% 85%, #ff3d00 85%); box-shadow: 0 0 0 1px #160a24; }
@@ -414,7 +448,8 @@ body.no-crt #crt { display: none; }
   #pause-title { grid-area: t; font-size: 24px; }
   #pause .toggles { grid-area: g; }
   #pause .modal-buttons { grid-area: b; }
-  #over .modal-card { grid-template-areas: "t b" "r b" "s b" "x b"; }
+  #over .modal-card { grid-template-areas: "t b" "r b" "s b" "x b" "e b"; }
+  #over-extra { grid-area: e; font-size: 19px; }
   #over-title { grid-area: t; font-size: 26px; }
   #over-reason { grid-area: r; font-size: 22px; }
   #over-score { grid-area: s; font-size: 12px; }
@@ -487,6 +522,7 @@ body.no-crt #crt { display: none; }
       </div>
       <h2 class="menu-title" id="t-choose-diff" data-i18n="chooseDiff">DIFICULTAD</h2>
       <div class="day-grid" id="day-grid" role="radiogroup" aria-labelledby="t-choose-diff" hidden></div>
+      <button id="btn-shop" class="btn" hidden><span data-i18n="shop">TIENDA</span> · <span id="menu-coins">0</span> <canvas class="coin-ico" width="16" height="16" aria-hidden="true"></canvas></button>
       <div class="diff-grid" id="diff-grid" role="radiogroup" aria-labelledby="t-choose-diff">
         <button class="diff-btn" data-diff="easy" role="radio" aria-checked="true"><span class="cigs" data-cigs="1"></span><span data-i18n="easy">FÁCIL</span></button>
         <button class="diff-btn" data-diff="mod" role="radio" aria-checked="false"><span class="cigs" data-cigs="2"></span><span data-i18n="mod">MODERADO</span></button>
@@ -533,6 +569,22 @@ body.no-crt #crt { display: none; }
   </div>
 </section>
 
+<!-- TIENDA -->
+<section id="scr-shop" class="screen">
+  <div class="panel cabinet shop-panel">
+    <h2 class="howto-title" data-i18n="shop">TIENDA</h2>
+    <div class="shop-coins"><canvas id="shop-coin" width="16" height="16" aria-hidden="true"></canvas><span id="shop-coins">0</span></div>
+    <h3 class="menu-title" data-i18n="upgrades">MEJORAS</h3>
+    <div class="shop-list" id="shop-up"></div>
+    <h3 class="menu-title" data-i18n="quitKit">KIT PARA DEJARLO</h3>
+    <div class="shop-list" id="shop-kit"></div>
+    <div class="row">
+      <button id="shop-back" class="btn" data-i18n="back">VOLVER</button>
+      <button id="shop-play" class="btn-primary">JUGAR</button>
+    </div>
+  </div>
+</section>
+
 <!-- JUEGO -->
 <section id="scr-game" class="screen">
   <div id="hud">
@@ -549,6 +601,10 @@ body.no-crt #crt { display: none; }
       <div class="hud-stack">
         <span class="hud-label" id="hud-urge-label">GANAS DE FUMAR</span>
         <div class="meter" id="meter"><div class="meter-fill" id="meter-fill"></div></div>
+      </div>
+      <div class="hud-items" id="hud-items" hidden>
+        <button class="hud-item" id="btn-gum" data-i18n-label="gum"><kbd>Q</kbd><canvas width="16" height="16" aria-hidden="true"></canvas><b>0</b></button>
+        <button class="hud-item" id="btn-patch" data-i18n-label="patch"><kbd>F</kbd><canvas width="16" height="16" aria-hidden="true"></canvas><b>0</b></button>
       </div>
     </div>
     <div class="hud-best">
@@ -586,8 +642,10 @@ body.no-crt #crt { display: none; }
         <p id="over-reason"></p>
         <p id="over-score"></p>
         <p id="over-best"></p>
+        <p id="over-extra"></p>
         <div class="modal-buttons">
           <button id="btn-next" class="btn-primary" data-i18n="nextDay" hidden>SIGUIENTE DÍA</button>
+          <button id="btn-shop-o" class="btn" data-i18n="shop" hidden>TIENDA</button>
           <button id="btn-retry" class="btn-primary" data-i18n="tryAgain">INTENTARLO DE NUEVO</button>
           <button id="btn-menu-o" class="btn" data-i18n="menu">MENÚ</button>
         </div>
@@ -637,7 +695,7 @@ const XMAS_COLS = ['#ff1744', '#ffea00', '#00e5ff', '#76ff03', '#ff4fd8'];
 /* ---------- Guardado (si el navegador no deja, el juego sigue sin guardar) ---------- */
 const Store = {
   KEY: 'smokingSimulator.save.v2',
-  data: { lang: 'es', char: 'alpes', diff: 'easy', mode: 'story', day: 1, music: true, sfx: true, crt: true, best: {}, stars: {} },
+  data: { lang: 'es', char: 'alpes', diff: 'easy', mode: 'story', day: 1, music: true, sfx: true, crt: true, best: {}, stars: {}, coins: 0, up: {}, inv: {}, cigs: {}, quit: {} },
   load() {
     try {
       const raw = localStorage.getItem(this.KEY);
@@ -647,6 +705,8 @@ const Store = {
         const best = Object.assign({}, d.best || {}), stars = Object.assign({}, d.stars || {});
         Object.assign(this.data, d);
         this.data.best = best; this.data.stars = stars;
+        ['up', 'inv', 'cigs', 'quit'].forEach(k => { this.data[k] = Object.assign({}, d[k] || {}); });
+        this.data.coins = Math.max(0, d.coins | 0);
       }
     } catch (e) { /* sin almacenamiento */ }
   },
@@ -655,7 +715,10 @@ const Store = {
   setBest(c, d, v) { this.data.best[c + '_' + d] = v; this.save(); },
   stars(c, day) { return this.data.stars[c + '_' + day] || 0; },
   setStars(c, day, v) { if (v > this.stars(c, day)) { this.data.stars[c + '_' + day] = v; this.save(); } },
-  unlocked(c, day) { return day <= 1 || this.stars(c, day - 1) > 0; }
+  unlocked(c, day) { return day <= 1 || this.stars(c, day - 1) > 0; },
+  lvl(k) { return this.data.up[k] | 0; },
+  inv(k) { return this.data.inv[k] | 0; },
+  weekCigs(c) { let n = 0; for (let d = 1; d <= 7; d++) n += this.data.cigs[c + '_' + d] | 0; return n; }
 };
 Store.load();
 
@@ -664,6 +727,23 @@ Store.load();
 const DICT = {
   es: {
     chooseChar: 'ELIGE PERSONAJE', chooseDiff: 'DIFICULTAD',
+    shop: 'TIENDA', upgrades: 'MEJORAS', quitKit: 'KIT PARA DEJARLO', buy: 'COMPRAR', max: 'MÁX', play: 'JUGAR ', coins: 'MONEDAS',
+    up_shoes: 'ZAPATILLAS', up_shoes_d: 'Te mueves un 8% más rápido por nivel.',
+    up_lighter: 'MECHERO TURBO', up_lighter_d: 'Las ganas bajan un 20% más rápido cuando fumas o bebes.',
+    up_calm: 'RESPIRACIÓN', up_calm_d: 'Las ganas suben un 8% más despacio por nivel.',
+    up_clock: 'RELOJ', up_clock_d: '+2 segundos para cada tarea por nivel.',
+    gum: 'CHICLE', gum_d: 'Úsalo en cualquier sitio: baja las ganas 30 puntos al instante.',
+    patch: 'PARCHE', patch_d: 'Durante 20 segundos las ganas suben mucho más despacio.',
+    owned: 'TIENES ', gumUsed: '¡CHICLE!', patchUsed: '¡PARCHE!', patchOn: '¡YA LLEVAS UNO!',
+    combo: 'COMBO X', earned: '+{n} MONEDAS', cigsSmoke: 'CIGARROS', cigsDrink: 'CERVEZAS',
+    dayCigs: '{w} HOY: {n}', healthy: ' · ¡BONUS SALUD!',
+    quitYes: '¡LO HAS DEJADO! SOLO {n} {w} EN TODA LA SEMANA.', quitNo: 'SIGUES ENGANCHADO: {n} {w} ESTA SEMANA. ¡BAJA DE {m} PARA DEJARLO!',
+    quitTag: ' LIMPIO',
+    ev_rush: '¡HORA PUNTA!', ev_rush_d: 'LAS TAREAS CORREN MÁS · MONEDAS X2',
+    ev_blackout: '¡APAGÓN!', ev_blackout_d: 'NO SE VE NADA… ¡SIGUE LAS FLECHAS!',
+    ev_inspect: '¡INSPECCIÓN!', ev_inspect_d: 'EL JEFE VA A TOPE',
+    instKit: ['gum', 'KIT', 'Usa el *CHICLE* (Q) o el *PARCHE* (F) para calmar las ganas sin salir. Se compran en la *TIENDA*.'],
+    instQuit: ['patch', 'RETO', 'Menos {w} = más monedas. Termina la semana con menos de *{m}* y lo habrás *DEJADO*.'],
     modeStory: 'JORNADA', modeArcade: 'ARCADE', chooseDay: 'ELIGE DÍA', day: 'DÍA', dayN: 'DÍA ',
     nextDay: 'SIGUIENTE DÍA', retryDay: 'REPETIR DÍA', dayClear: '¡JORNADA SUPERADA!', weekClear: '¡SEMANA SUPERADA!',
     noGoal: '¡NO LLEGASTE AL OBJETIVO!', timeUp: '¡FIN DEL TURNO!', goalTxt: 'OBJETIVO: ', goalDone: '¡OBJETIVO!',
@@ -723,6 +803,23 @@ const DICT = {
   },
   en: {
     chooseChar: 'CHOOSE CHARACTER', chooseDiff: 'DIFFICULTY',
+    shop: 'SHOP', upgrades: 'UPGRADES', quitKit: 'QUIT KIT', buy: 'BUY', max: 'MAX', play: 'PLAY ', coins: 'COINS',
+    up_shoes: 'SNEAKERS', up_shoes_d: 'Move 8% faster per level.',
+    up_lighter: 'TURBO LIGHTER', up_lighter_d: 'Your urge drops 20% faster while smoking or drinking.',
+    up_calm: 'BREATHING', up_calm_d: 'Your urge rises 8% slower per level.',
+    up_clock: 'WATCH', up_clock_d: '+2 seconds for every task per level.',
+    gum: 'GUM', gum_d: 'Use it anywhere: instantly drops your urge by 30.',
+    patch: 'PATCH', patch_d: 'For 20 seconds your urge rises much more slowly.',
+    owned: 'OWNED ', gumUsed: 'GUM!', patchUsed: 'PATCH!', patchOn: 'ALREADY WEARING ONE!',
+    combo: 'COMBO X', earned: '+{n} COINS', cigsSmoke: 'CIGARETTES', cigsDrink: 'BEERS',
+    dayCigs: '{w} TODAY: {n}', healthy: ' · HEALTH BONUS!',
+    quitYes: 'YOU QUIT! ONLY {n} {w} ALL WEEK.', quitNo: 'STILL HOOKED: {n} {w} THIS WEEK. GET UNDER {m} TO QUIT!',
+    quitTag: ' CLEAN',
+    ev_rush: 'RUSH HOUR!', ev_rush_d: 'TASKS RUN FASTER · COINS X2',
+    ev_blackout: 'BLACKOUT!', ev_blackout_d: "CAN'T SEE A THING… FOLLOW THE ARROWS!",
+    ev_inspect: 'INSPECTION!', ev_inspect_d: 'THE BOSS IS ON FIRE',
+    instKit: ['gum', 'KIT', 'Use *GUM* (Q) or a *PATCH* (F) to calm your urge without going outside. Buy them in the *SHOP*.'],
+    instQuit: ['patch', 'CHALLENGE', 'Fewer {w} = more coins. Finish the week under *{m}* and you\'ll have *QUIT*.'],
     modeStory: 'WORKDAY', modeArcade: 'ARCADE', chooseDay: 'CHOOSE DAY', day: 'DAY', dayN: 'DAY ',
     nextDay: 'NEXT DAY', retryDay: 'RETRY DAY', dayClear: 'SHIFT COMPLETE!', weekClear: 'WEEK COMPLETE!',
     noGoal: "YOU DIDN'T HIT THE TARGET!", timeUp: 'SHIFT OVER!', goalTxt: 'TARGET: ', goalDone: 'TARGET!',
@@ -814,6 +911,17 @@ const GOALS = {
   kask:   [1400, 1900, 2300, 2700, 3100, 3500, 4000]
 };
 const STAR_K = [1, 1.3, 1.6];
+/* ---------- Tienda: mejoras permanentes (solo en Jornada) y kit para dejarlo ---------- */
+const UPGRADES = [
+  { id: 'shoes', icon: 'shoe', price: [30, 60, 100] },
+  { id: 'lighter', icon: 'cig', price: [30, 60, 100] },
+  { id: 'calm', icon: 'lungs', price: [40, 80, 130] },
+  { id: 'clock', icon: 'clock', price: [40, 80, 130] }
+];
+const KIT = [{ id: 'gum', icon: 'gum', price: 15 }, { id: 'patch', icon: 'patch', price: 25 }];
+const KIT_MAX = 5;
+const QUIT_LIMIT = 15;   // menos de esto en toda la semana = lo has dejado
+const CIG_SECONDS = 3;   // segundos fumando/bebiendo que cuentan como 1 cigarro/cerveza
 function starsFor(score, goal) { let n = 0; STAR_K.forEach(k => { if (score >= Math.ceil(goal * k)) n++; }); return n; }
 function starSvg(on) {
   return '<svg viewBox="0 0 10 10" class="' + (on ? 'on' : 'off') + '" aria-hidden="true" shape-rendering="crispEdges"><path fill="' + (on ? '#ffea00' : '#3b1d5e') + '" d="M4 0h2v3h4v2H8v1h1v4H8V9H6V8H4v1H2v1H1V6h1V5H0V3h4z"/></svg>';
@@ -1795,6 +1903,25 @@ const ICONS = {
     disc(g, 8, 8, 7, '#1e293b'); disc(g, 8, 8, 6, '#f8fafc'); R(g, 7, 3, 2, 6, '#1e293b'); R(g, 8, 8, 4, 2, '#e11d48');
     P(g, 8, 2, '#64748b'); P(g, 14, 8, '#64748b'); P(g, 8, 14, '#64748b'); P(g, 2, 8, '#64748b'); R(g, 6, 0, 4, 1, '#ffea00');
   },
+  shoe(g) {
+    R(g, 3, 6, 6, 4, '#ff0055'); R(g, 2, 9, 12, 3, '#ff0055'); R(g, 9, 8, 4, 2, '#ff0055'); R(g, 1, 12, 14, 2, '#f8fafc'); R(g, 1, 13, 14, 1, '#cbd5e1');
+    R(g, 4, 7, 4, 1, '#ffffff'); P(g, 5, 9, '#ffffff'); P(g, 7, 9, '#ffffff'); R(g, 10, 10, 3, 1, '#00f0ff'); R(g, 3, 5, 3, 1, '#b8003f');
+  },
+  lungs(g) {
+    R(g, 7, 1, 2, 6, '#f8fafc'); R(g, 2, 5, 5, 8, '#ff6b9d'); R(g, 9, 5, 5, 8, '#ff6b9d'); R(g, 3, 4, 3, 1, '#ff6b9d'); R(g, 10, 4, 3, 1, '#ff6b9d');
+    R(g, 3, 13, 3, 1, '#ff6b9d'); R(g, 10, 13, 3, 1, '#ff6b9d'); R(g, 3, 6, 1, 5, '#ffb3cf'); R(g, 10, 6, 1, 5, '#ffb3cf'); P(g, 6, 7, '#f8fafc'); P(g, 9, 7, '#f8fafc');
+  },
+  gum(g) {
+    R(g, 2, 4, 12, 8, '#22c55e'); R(g, 2, 4, 12, 1, '#86efac'); R(g, 2, 11, 12, 1, '#15803d'); R(g, 5, 4, 2, 8, '#f8fafc'); R(g, 9, 4, 2, 8, '#f8fafc');
+    R(g, 12, 1, 3, 3, '#ff4fd8'); P(g, 13, 2, '#ffb3f0');
+  },
+  patch(g) {
+    R(g, 2, 3, 12, 10, '#e7c8a0'); R(g, 3, 2, 10, 12, '#e7c8a0'); R(g, 5, 5, 6, 6, '#f8fafc'); R(g, 7, 6, 2, 4, '#00b8c8'); R(g, 6, 7, 4, 2, '#00b8c8');
+    P(g, 3, 4, '#c9a77c'); P(g, 12, 4, '#c9a77c'); P(g, 3, 11, '#c9a77c'); P(g, 12, 11, '#c9a77c');
+  },
+  coin(g) {
+    disc(g, 8, 8, 7, '#8a5a00'); disc(g, 8, 8, 6, '#ffb300'); disc(g, 8, 8, 4, '#ffd54f'); R(g, 7, 5, 2, 6, '#b97800'); R(g, 6, 5, 1, 1, '#b97800'); P(g, 5, 4, '#fff7c2');
+  },
   boss(g) {
     R(g, 4, 1, 8, 2, '#9ca3af'); R(g, 4, 3, 8, 6, '#f7c6a3'); P(g, 6, 5, '#1a0f1f'); P(g, 9, 5, '#1a0f1f'); R(g, 5, 4, 2, 1, '#4b5563'); R(g, 9, 4, 2, 1, '#4b5563');
     R(g, 5, 7, 6, 1, '#6b7280'); R(g, 2, 10, 12, 6, '#1f2937'); R(g, 6, 10, 4, 6, '#f8fafc'); R(g, 7, 10, 2, 5, '#dc2626'); P(g, 7, 15, '#991b1b');
@@ -2599,7 +2726,8 @@ const G = {
   item: { active: false, x: 0, y: 0, t: 0 }, interacting: false, relieving: false, cooking: false,
   canAct: false, actKey: '', hintT: 0, cook: 0, choco: 0, K: null,
   stepT: 0, warnT: 0, heartT: 0, smokeT: 0, fxT: 0, viceOn: false,
-  mode: 'arcade', day: 1, goal: 0, shift: 0, dayT: 0, goalHit: false, boss: null, caught: 0, idleT: 0, stars: 0
+  mode: 'arcade', day: 1, goal: 0, shift: 0, dayT: 0, goalHit: false, boss: null, caught: 0, idleT: 0, stars: 0,
+  spd: 1, rel: 1, patchT: 0, smokeTime: 0, combo: 0, lastDone: -99, coinsRun: 0, ev: null, evType: null, evAt: 0, evLeft: 0, evDone: false, earned: 0
 };
 const BOSS_LOOK = { id: 'boss', skin: '#f2c19c', hair: '#9ca3af', style: 'bald', shirt: '#f8fafc', vest: '#1f2937', scarf: '#dc2626', pants: '#1f2937', shoes: '#0f172a', mustache: '#6b7280', glasses: '#111827' };
 const BOSS_PENALTY = 5;
@@ -2609,10 +2737,18 @@ const Game = {
     G.char = char; G.diff = diff; G.C = CHARS[char]; G.D = DIFFS[diff];
     G.mode = mode === 'story' ? 'story' : 'arcade'; G.day = day || 1;
     G.dayT = 0; G.goalHit = false; G.boss = null; G.caught = 0; G.idleT = 0; G.stars = 0;
+    G.spd = 1; G.rel = 1; G.patchT = 0; G.smokeTime = 0; G.combo = 0; G.lastDone = -99; G.coinsRun = 0; G.earned = 0;
+    G.ev = null; G.evType = null; G.evAt = 0; G.evLeft = 0; G.evDone = false;
     if (G.mode === 'story') {
       const d = DAYS[G.day - 1];
-      G.D = { urge: d.urge, task: d.task, cut: d.cut, level: G.day, kask: d.kask, boss: d.boss };
+      G.D = { urge: d.urge * (1 - 0.08 * Store.lvl('calm')), task: d.task + 2 * Store.lvl('clock'), cut: d.cut, level: G.day, kask: d.kask, boss: d.boss };
       G.goal = GOALS[char][G.day - 1]; G.shift = d.shift;
+      G.spd = 1 + 0.08 * Store.lvl('shoes'); G.rel = 1 + 0.2 * Store.lvl('lighter');
+      // evento sorpresa a mitad del turno desde el día 3 (no en la carretera)
+      if (G.day >= 3 && !G.C.moto) {
+        const pool = ['rush', 'blackout']; if (d.boss) pool.push('inspect');
+        G.evType = pick(pool); G.evAt = d.shift * rand(0.3, 0.6);
+      }
     }
     G.L = buildLevel(char, orient);
     G.t = 0; G.playT = 0; G.score = 0; G.urge = 0; G.fail = ''; G.dieT = 0; G.tasksDone = 0; G.newBest = false;
@@ -2704,6 +2840,14 @@ const Game = {
     if (st.kind === 'table') { pts = st.orderQty; G.choco -= st.orderQty; st.happy = 1.6; }
     G.score += pts; G.tasksDone++;
     Sound.sfx.complete();
+    if (G.mode === 'story') {
+      G.combo = G.t - G.lastDone < 7 ? G.combo + 1 : 1; G.lastDone = G.t;
+      G.coinsRun += pts * (G.ev === 'rush' ? 2 : 1) + (G.combo >= 3 ? 1 : 0);
+      if (G.combo >= 2) {
+        FX.text(tr('combo') + G.combo, G.p.x, G.p.y - 48, G.combo >= 4 ? '#ff4fd8' : '#00f0ff', 1, { life: 1.1, max: 1.1, vy: -14 });
+        if (G.combo >= 3) Sound.sfx.select();
+      }
+    }
     FX.kick(3);
     const c = this.stationCenter(st);
     FX.ring(G.p.x, G.p.y - 10, 26, '#00ff88');
@@ -2784,7 +2928,7 @@ const Game = {
     let ix = Input.x, iy = Input.y;
     const m = Math.hypot(ix, iy);
     if (m > 1) { ix /= m; iy /= m; }
-    const dx = ix * C.speed * dt, dy = iy * C.speed * dt;
+    const dx = ix * C.speed * G.spd * dt, dy = iy * C.speed * G.spd * dt;
     p.moving = m > 0.12;
     const solids = L.solids();
     const blocked = () => { const b = this.box(); for (const s of solids) if (hit(b, s)) return true; return false; };
@@ -2821,7 +2965,7 @@ const Game = {
       G.delay -= dt;
       if (G.delay <= 0) this.pickTask();
     } else {
-      G.taskLeft -= dt;
+      G.taskLeft -= dt * (G.ev === 'rush' ? 1.4 : 1);
       if (G.taskLeft < G.maxTask * 0.25) { G.warnT -= dt; if (G.warnT <= 0) { Sound.sfx.warn(); G.warnT = 0.34; } }
       if (G.taskLeft <= 0) { G.taskLeft = 0; this.failGame('fired'); return; }
     }
@@ -2869,18 +3013,34 @@ const Game = {
     } else if (inZone) {
       G.canAct = true; G.actKey = C.vice === 'drink' ? 'act_drink' : 'act_smoke';
       if (act) {
-        G.urge = Math.max(0, G.urge - RATE.relief * dt); G.relieving = true;
+        G.urge = Math.max(0, G.urge - RATE.relief * G.rel * dt); G.relieving = true; G.smokeTime += dt;
         if (p.dir === 'up') p.dir = 'down';
         this.viceFx(dt, p.x, p.y);
       }
     }
     if (!G.relieving) { G.viceOn = false; G.smokeT = 0; }
-    if (!G.relieving) G.urge += D.urge * dt;
+    if (!G.relieving) G.urge += D.urge * (G.patchT > 0 ? 0.35 : 1) * dt;
     this.stressFx(dt, p.x, p.y - 22);
     if (G.boss) this.updateBoss(dt);
     if (G.urge >= 100) { G.urge = 100; this.failGame('boom'); return; }
     this.poseFor(p);
   },
+
+  /* ---------- KIT PARA DEJARLO ---------- */
+  useItem(kind) {
+    if (G.mode !== 'story' || G.state !== 'play' || Store.inv(kind) <= 0) return;
+    const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 36 : G.L.motoY - 44;
+    if (kind === 'patch') {
+      if (G.patchT > 0) { FX.text(tr('patchOn'), x, y, '#ffea00', 1); Sound.sfx.back(); return; }
+      G.patchT = 20;
+    } else G.urge = Math.max(0, G.urge - 30);
+    Store.data.inv[kind] = Store.inv(kind) - 1; Store.save();
+    Sound.sfx.item(); FX.kick(2);
+    FX.ring(x, y + 20, 24, '#00ff88');
+    FX.text(tr(kind === 'gum' ? 'gumUsed' : 'patchUsed'), x, y, '#00ff88', 1, { icon: kind });
+    UI.hudItems();
+  },
+  cigCount() { return Math.ceil(G.smokeTime / CIG_SECONDS - 0.15); },
 
   /* ---------- MODO JORNADA ---------- */
   clockText() {
@@ -2889,6 +3049,14 @@ const Game = {
   },
   updateShift(dt) {
     G.dayT += dt;
+    if (G.patchT > 0) G.patchT = Math.max(0, G.patchT - dt);
+    if (G.evType && !G.evDone && !G.ev && G.dayT >= G.evAt) {
+      G.ev = G.evType; G.evLeft = 15;
+      UI.banner(tr('ev_' + G.ev), tr('ev_' + G.ev + '_d'));
+      Sound.sfx.warn(); FX.kick(3);
+      if (G.ev === 'blackout') Sound.sfx.zap();
+    }
+    if (G.ev) { G.evLeft -= dt; if (G.evLeft <= 0) { G.ev = null; G.evDone = true; } }
     if (!G.goalHit && G.score >= G.goal) {
       G.goalHit = true;
       Sound.sfx.record(); FX.kick(3);
@@ -2938,7 +3106,7 @@ const Game = {
     return b.dir === 'left' ? [-1, 0] : b.dir === 'right' ? [1, 0] : b.dir === 'up' ? [0, -1] : [0, 1];
   },
   updateBoss(dt) {
-    const b = G.boss, p = G.p, sp = G.D.boss;
+    const b = G.boss, p = G.p, sp = G.D.boss * (G.ev === 'inspect' ? 1.7 : 1);
     if (b.cool > 0) b.cool -= dt;
     // --- movimiento: va de un punto a otro y se para a mirar ---
     if (b.wait > 0) {
@@ -2967,7 +3135,7 @@ const Game = {
     const ex = p.x - b.x, ey = (p.y - 10) - (b.y - 10), dist = Math.hypot(ex, ey);
     const [fx, fy] = this.bossFacing(b);
     const facing = dist > 0 ? (ex * fx + ey * fy) / dist : 1;
-    const range = G.relieving ? 95 : 70;
+    const range = (G.relieving ? 95 : 70) * (G.ev === 'inspect' ? 1.25 : 1);
     b.seen = slacking && b.cool <= 0 && dist < range && (facing > 0.35 || dist < 22);
     if (b.seen) b.alert += dt * (dist < 40 ? 2.4 : 1.6);
     else b.alert = Math.max(0, b.alert - dt * 0.8);
@@ -3095,7 +3263,7 @@ const Game = {
   updateRoad(dt) {
     const L = G.L, K = G.K, D = G.D;
     const ix = clamp(Input.x, -1, 1);
-    K.x = clamp(K.x + ix * G.C.speed * dt, L.minX, L.maxX);
+    K.x = clamp(K.x + ix * G.C.speed * G.spd * dt, L.minX, L.maxX);
     K.lean = ix < -0.2 ? -1 : ix > 0.2 ? 1 : 0;
     // Aparcado = el centro de la moto ha cruzado la línea del arcén. No hay franja libre entre el
     // último carril y el arcén: hasta ese punto la moto siempre toca la columna del último carril.
@@ -3111,11 +3279,11 @@ const Game = {
     Sound.engine(0.3 + 0.7 * K.factor * (roadFull / 760));
     G.relieving = false;
     if (parked) {
-      G.urge = Math.max(0, G.urge - RATE.reliefMoto * dt); G.relieving = true;
+      G.urge = Math.max(0, G.urge - RATE.reliefMoto * G.rel * dt); G.relieving = true; G.smokeTime += dt;
       this.viceFx(dt, K.x, L.motoY - 6);
     } else {
       G.viceOn = false;
-      G.urge += D.urge * dt;
+      G.urge += D.urge * (G.patchT > 0 ? 0.35 : 1) * dt;
       K.dist += roadFull * 0.08 * K.factor * dt;
       G.score = Math.floor(K.dist);
     }
@@ -3191,10 +3359,27 @@ const Render = {
     for (const d of list) d.f();
     this.over(g, t);
     FX.draw(g);
+    if (G.ev === 'blackout') this.blackout(g, t);
     this.taskUI(g, t);
     if (G.boss) this.bossUI(g, t);
     if (G.mode === 'story') this.clockUI(g, L.W - 4, 3, 'right');
     FX.drawTexts(g);
+  },
+
+  blackout(g, t) {
+    const L = G.L;
+    if (!this.dark || this.dark.width !== L.W || this.dark.height !== L.H) this.dark = mkCanvas(L.W, L.H);
+    const d = this.dark, dg = d.getContext('2d');
+    const fade = clamp(Math.min(15 - G.evLeft, G.evLeft) / 0.6, 0, 1);
+    dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, L.W, L.H);
+    dg.fillStyle = 'rgba(2,0,10,' + (0.93 * fade) + ')'; dg.fillRect(0, 0, L.W, L.H);
+    dg.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r) => { const gr = dg.createRadialGradient(x, y, r * 0.35, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); dg.fillStyle = gr; dg.fillRect(x - r, y - r, r * 2, r * 2); };
+    const flick = Math.sin(t * 23) > -0.7 ? 1 : 0.8;
+    if (G.p) hole(G.p.x, G.p.y - 12, 54 * flick);
+    for (const l of L.lamps) hole(l.x, l.y + 18, 30);
+    if (G.boss) hole(G.boss.x, G.boss.y - 12, 20);
+    g.drawImage(d, 0, 0);
   },
 
   /* ---------- jefe ---------- */
@@ -3555,6 +3740,7 @@ const Input = {
       if (UI.screen === 'game') {
         if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) UI.togglePause(); return; }
         if (e.code === 'KeyM' && !e.repeat) { UI.setMusic(!Store.data.music); return; }
+        if ((e.code === 'KeyQ' || e.code === 'KeyF') && !e.repeat) { e.preventDefault(); Game.useItem(e.code === 'KeyQ' ? 'gum' : 'patch'); return; }
         if (gameKeys.has(e.code) && G.state !== 'paused' && G.state !== 'over') e.preventDefault();
         if (G.state === 'paused' || G.state === 'over') return;
       } else if (!e.repeat) UI.menuKey(e);
@@ -3624,6 +3810,10 @@ const Input = {
       const b = i => gp.buttons[i] && gp.buttons[i].pressed;
       if (b(14)) x -= 1; if (b(15)) x += 1; if (b(12)) y -= 1; if (b(13)) y += 1;
       if (b(0) || b(1) || b(2)) a = true;
+      const lb = b(4), rb = b(5);
+      if (lb && !this.padLB) Game.useItem('gum');
+      if (rb && !this.padRB) Game.useItem('patch');
+      this.padLB = lb; this.padRB = rb;
       const st = b(9);
       if (st && !this.padStart && UI.screen === 'game') UI.togglePause();
       this.padStart = st;
@@ -3704,7 +3894,17 @@ const UI = {
       b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.select(); this.setDay(d); });
       dg.appendChild(b);
     }
-    $('btn-next').addEventListener('click', () => { Sound.sfx.click(); Store.data.day = Math.min(7, Store.data.day + 1); Store.save(); this.restart(); });
+    $('btn-shop').addEventListener('click', () => { Sound.sfx.click(); this.showShop(); });
+    $('btn-shop-o').addEventListener('click', () => { Sound.sfx.click(); $('over').classList.remove('show'); G.state = 'idle'; this.showShop(); });
+    $('shop-back').addEventListener('click', () => { Sound.sfx.back(); this.show('menu'); this.refreshMenu(); });
+    $('shop-play').addEventListener('click', () => { Sound.sfx.click(); this.showHowto(); });
+    const ico = (cv, name) => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 16); g.drawImage(icon(name), 0, 0); };
+    ico($('shop-coin'), 'coin'); document.querySelectorAll('.coin-ico').forEach(c => ico(c, 'coin'));
+    ico($('btn-gum').querySelector('canvas'), 'gum'); ico($('btn-patch').querySelector('canvas'), 'patch');
+    $('btn-gum').addEventListener('click', () => Game.useItem('gum'));
+    $('btn-patch').addEventListener('click', () => Game.useItem('patch'));
+    ['btn-gum', 'btn-patch'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
+    $('btn-next').addEventListener('click', () => { Sound.sfx.click(); G.day = Math.min(7, G.day + 1); this.restart(); });
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.setLang(b.dataset.lang); }));
     $('btn-continue').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.showHowto(); });
     $('btn-back').addEventListener('click', () => { Sound.sfx.back(); this.show('menu'); });
@@ -3759,7 +3959,7 @@ const UI = {
   /* ---------- menú ---------- */
   show(name) {
     this.screen = name;
-    ['menu', 'howto', 'game'].forEach(n => $('scr-' + n).classList.toggle('active', n === name));
+    ['menu', 'howto', 'game', 'shop'].forEach(n => $('scr-' + n).classList.toggle('active', n === name));
     document.body.classList.toggle('playing', name === 'game');
   },
   applyI18n() {
@@ -3803,7 +4003,7 @@ const UI = {
       if (story) {
         let done = 0; for (let d = 1; d <= 7; d++) if (Store.stars(id, d) > 0) done++;
         b.querySelector('.lbl').textContent = tr('day');
-        b.querySelector('b').textContent = done + '/7';
+        b.querySelector('b').textContent = done + '/7' + (Store.data.quit[id] ? tr('quitTag') : '');
       } else {
         const v = Store.best(id, Store.data.diff);
         b.querySelector('.lbl').textContent = tr('best');
@@ -3813,6 +4013,7 @@ const UI = {
     document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === Store.data.mode));
     $('t-choose-diff').textContent = tr(story ? 'chooseDay' : 'chooseDiff');
     $('day-grid').hidden = !story; $('diff-grid').hidden = story;
+    $('btn-shop').hidden = !story; $('menu-coins').textContent = Store.data.coins;
     const c = Store.data.char;
     document.querySelectorAll('.day-btn').forEach(b => {
       const d = +b.dataset.day, open = Store.unlocked(c, d);
@@ -3831,6 +4032,8 @@ const UI = {
         const n = (i + (e.code === 'ArrowRight' ? 1 : -1) + CHAR_IDS.length) % CHAR_IDS.length;
         Sound.sfx.select(); this.setChar(CHAR_IDS[n]);
       } else if (e.code === 'Enter' && document.activeElement === document.body) { e.preventDefault(); Sound.sfx.click(); this.showHowto(); }
+    } else if (this.screen === 'shop') {
+      if (e.code === 'Escape') { Sound.sfx.back(); this.show('menu'); this.refreshMenu(); }
     } else if (this.screen === 'howto') {
       if (e.code === 'Escape') { Sound.sfx.back(); this.show('menu'); }
       else if (e.code === 'Enter' && document.activeElement === document.body) { e.preventDefault(); this.startGame(); }
@@ -3859,6 +4062,10 @@ const UI = {
       g[1] = tr('dayN') + day; g[2] = g[2].replace('{n}', goal).replace('{u}', tr(id + '_score').toLowerCase());
       rows.unshift(g);
       if (DAYS[day - 1].boss && !C.moto) rows.splice(2, 0, tr('instBoss'));
+      const w = tr(C.vice === 'drink' ? 'cigsDrink' : 'cigsSmoke').toLowerCase();
+      const kit = tr('instKit').slice(); if (this.touch) kit[2] = kit[2].replace(/ \([QF]\)/g, '');
+      rows.push(kit);
+      const q = tr('instQuit').slice(); q[2] = q[2].replace('{w}', w).replace('{m}', QUIT_LIMIT); rows.push(q);
     }
     for (const [ico, badge, txt] of rows) {
       const li = document.createElement('li');
@@ -3882,6 +4089,7 @@ const UI = {
   startGame() {
     Sound.unlock();
     $('pause').classList.remove('show'); $('over').classList.remove('show');
+    clearTimeout(this.bannerT); $('countdown').className = ''; $('countdown').textContent = '';
     this.show('game');
     const id = Store.data.char, C = CHARS[id], sg = $('scr-game');
     sg.classList.toggle('touch', this.touch); sg.classList.toggle('moto', !!C.moto);
@@ -3908,6 +4116,8 @@ const UI = {
     const draw = (cid, name) => { const g = $(cid).getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 16, 16); g.drawImage(icon(name), 0, 0); };
     draw('hud-ico', C.icon); draw('hud-urge-ico', C.vice === 'drink' ? 'beer' : 'cig');
     $('hud-inv').hidden = id !== 'jordi';
+    $('hud-items').hidden = G.mode !== 'story';
+    this.hudItems();
     this.best = Store.best(id, Store.data.diff);
     $('hud-best-label').textContent = tr(G.mode === 'story' ? 'day' : 'best');
     $('hud-best').textContent = G.mode === 'story' ? G.day + '/7' : this.best;
@@ -3940,6 +4150,8 @@ const UI = {
       f.style.background = u > 75 ? '' : u > 50 ? 'linear-gradient(90deg, #ffea00, #ff9100)' : 'linear-gradient(90deg, #00ff88, #76ff03)';
       $('meter').classList.toggle('danger', u > 75);
     }
+    const pOn = G.patchT > 0;
+    if (pOn !== hc.patch) { hc.patch = pOn; $('btn-patch').classList.toggle('on', pOn); }
     if (G.char === 'jordi' && G.choco !== hc.choco) {
       hc.choco = G.choco;
       const g = $('hud-inv').getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 36, 16);
@@ -4011,14 +4223,67 @@ const UI = {
     G.state = G.prev || 'play'; Sound.duck(false); Input.reset();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   },
-  restart() { $('pause').classList.remove('show'); $('over').classList.remove('show'); this.startGame(); },
+  restart() { if (G.mode === 'story' && G.day) { Store.data.day = G.day; Store.save(); } $('pause').classList.remove('show'); $('over').classList.remove('show'); this.startGame(); },
   toMenu() {
     $('pause').classList.remove('show'); $('over').classList.remove('show');
     Sound.duck(false); Sound.engine(0); G.state = 'idle'; this.cd = null; $('countdown').classList.remove('show');
     this.show('menu'); this.refreshMenu(); Sound.music.play('menu');
   },
+  hudItems() {
+    [['btn-gum', 'gum'], ['btn-patch', 'patch']].forEach(([id, k]) => { const b = $(id), n = Store.inv(k); b.querySelector('b').textContent = n; b.disabled = n <= 0; });
+  },
+  banner(main, sub) {
+    const box = $('countdown');
+    if (this.cd) return;
+    clearTimeout(this.bannerT);
+    box.className = 'show banner'; box.textContent = '';
+    const s1 = document.createElement('span'); s1.textContent = main; box.appendChild(s1);
+    const s2 = document.createElement('div'); s2.className = 'sub'; s2.textContent = sub; box.appendChild(s2);
+    this.bannerT = setTimeout(() => { if (!this.cd) { box.className = ''; box.textContent = ''; } }, 2300);
+  },
+  showShop() {
+    this.show('shop');
+    this.renderShop();
+    const d = Store.data.day;
+    $('shop-play').textContent = tr('play') + tr('dayN') + d;
+    $('scr-shop').querySelector('.panel').scrollTop = 0;
+    if (Sound.music.name !== 'menu') Sound.music.play('menu');
+  },
+  renderShop() {
+    $('shop-coins').textContent = Store.data.coins + ' ' + tr('coins');
+    const row = (iconName, name, desc, right, price, can, onBuy) => {
+      const r = document.createElement('div'); r.className = 'shop-row';
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv.setAttribute('aria-hidden', 'true');
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(icon(iconName), 0, 0);
+      const txt = document.createElement('div');
+      const n = document.createElement('div'); n.className = 'shop-name'; n.textContent = name;
+      const ds = document.createElement('div'); ds.className = 'shop-desc'; ds.textContent = desc;
+      txt.append(n, ds);
+      const b = document.createElement('button'); b.className = 'buy-btn';
+      b.textContent = price == null ? tr('max') : price + ' ' + tr('coins').slice(0, 3) + '.';
+      b.disabled = !can;
+      b.addEventListener('click', () => { if (!can) return; onBuy(); Store.save(); Sound.sfx.item(); this.renderShop(); });
+      r.append(cv, txt, right, b);
+      return r;
+    };
+    const up = $('shop-up'); up.textContent = '';
+    for (const u of UPGRADES) {
+      const lv = Store.lvl(u.id), price = lv < 3 ? u.price[lv] : null;
+      const pips = document.createElement('div'); pips.className = 'pips';
+      for (let k = 0; k < 3; k++) { const i = document.createElement('i'); if (k < lv) i.className = 'on'; pips.appendChild(i); }
+      up.appendChild(row(u.icon, tr('up_' + u.id), tr('up_' + u.id + '_d'), pips, price, price != null && Store.data.coins >= price,
+        () => { Store.data.coins -= price; Store.data.up[u.id] = lv + 1; }));
+    }
+    const kit = $('shop-kit'); kit.textContent = '';
+    for (const k of KIT) {
+      const n = Store.inv(k.id), own = document.createElement('div'); own.className = 'shop-own'; own.textContent = n + '/' + KIT_MAX;
+      kit.appendChild(row(k.icon, tr(k.id), tr(k.id + '_d'), own, n < KIT_MAX ? k.price : null, n < KIT_MAX && Store.data.coins >= k.price,
+        () => { Store.data.coins -= k.price; Store.data.inv[k.id] = n + 1; }));
+    }
+  },
   showOver() {
     const ov = $('over'), next = $('btn-next'), retry = $('btn-retry');
+    $('btn-shop-o').hidden = true; $('over-extra').textContent = '';
     ov.classList.remove('win'); next.hidden = true; retry.className = 'btn-primary'; retry.textContent = tr('tryAgain');
     if (G.mode === 'story') { this.showDayEnd(); return; }
     const id = G.char, d = Store.data.diff, best = Store.best(id, d);
@@ -4042,14 +4307,35 @@ const UI = {
     retry.textContent = tr('retryDay');
     score.textContent = tr('scoreIs') + G.score + ' / ' + G.goal + ' ' + tr(id + '_score');
     ob.classList.remove('new-best');
+    const w = tr(G.C.vice === 'drink' ? 'cigsDrink' : 'cigsSmoke'), cigs = Game.cigCount();
     if (win) {
       const prev = Store.stars(id, G.day);
       Store.setStars(id, G.day, G.stars);
+      // monedas: tareas + combos (o metros), estrellas y bonus salud por fumar poco
+      const health = Math.max(0, 4 - cigs) * 3;
+      const base = G.C.moto ? Math.floor(G.score / 120) : G.coinsRun;
+      G.earned = base + 5 * G.stars + health;
+      Store.data.coins += G.earned;
+      const key = id + '_' + G.day, old = Store.data.cigs[key];
+      Store.data.cigs[key] = old == null ? cigs : Math.min(old, cigs);
+      const extra = tr('earned').replace('{n}', G.earned) + ' · ' + tr('dayCigs').replace('{w}', w).replace('{n}', cigs) + (health ? tr('healthy') : '');
+      let ending = null;
+      if (G.day === 7) {
+        const week = Store.weekCigs(id), quit = week < QUIT_LIMIT;
+        if (quit) Store.data.quit[id] = true;
+        ending = { quit, txt: tr(quit ? 'quitYes' : 'quitNo').replace('{n}', week).replace('{w}', w).replace('{m}', QUIT_LIMIT) };
+      }
+      this.ending = ending;
+      Store.save();
+      $('over-extra').textContent = extra;
+      $('btn-shop-o').hidden = false;
+      if (G.day < 7) Store.data.day = G.day + 1;
       ov.classList.add('win');
       title.textContent = tr(G.day === 7 ? 'weekClear' : 'dayClear');
       reason.innerHTML = '<span class="stars big-stars">' + starsHtml(G.stars) + '</span>';
       let line = G.boss ? (G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : tr('perfect')) : '';
       if (G.stars > prev && prev > 0) { line = tr('newStars'); ob.classList.add('new-best'); }
+      if (this.ending) { line = this.ending.txt; if (this.ending.quit) ob.classList.add('new-best'); }
       ob.textContent = line;
       if (G.day < 7) { next.hidden = false; retry.className = 'btn'; }
       setTimeout(() => Sound.sfx.record(), 300);
