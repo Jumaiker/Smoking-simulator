@@ -4,7 +4,7 @@
    que subas) y, si no hay conexión, se usa la copia guardada.
    Si cambias iconos u otros archivos y quieres forzar la actualización,
    sube el número de VERSION. */
-const VERSION = 'smoking-sim-v3';
+const VERSION = 'smoking-sim-v4';
 const CORE = [
   './',
   './index.html',
