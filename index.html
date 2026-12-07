@@ -149,6 +149,31 @@ body.playing #bg { opacity: .35; }
   border: 2px solid var(--neon-2); box-shadow: 0 4px 0 #050010, inset 0 1px 0 rgba(255, 255, 255, .18); font-size: clamp(20px, 2.7vw, 24px);
 }
 .diff-btn[aria-checked="true"] { background: linear-gradient(135deg, #9d4edd, #d800ff); color: #fff; border-color: #fff; box-shadow: 0 0 20px var(--neon), 0 4px 0 #3a0060; }
+/* ---------- Modo de juego y días ---------- */
+.mode-bar { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .35); border: 1.5px solid rgba(0, 240, 255, .35); }
+.mode-btn {
+  min-height: 40px; padding: 4px 16px; border-radius: 9px; font-family: var(--pixel); font-size: clamp(10px, 1.4vw, 12px); line-height: 1.2;
+  color: var(--text-soft); background: rgba(16, 0, 43, .8); border: 2px solid rgba(157, 78, 221, .55);
+}
+.mode-btn[aria-checked="true"] { color: #0b0117; background: linear-gradient(135deg, #00f0ff, #00ff88); border-color: #fff; box-shadow: 0 0 16px rgba(0, 240, 255, .7); }
+.day-grid { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.day-btn {
+  width: clamp(58px, 9vw, 74px); min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 4px 2px; border-radius: 10px; background: radial-gradient(circle at 50% 0%, #2e0854, #12012b); color: var(--text-soft);
+  border: 2px solid var(--neon-2); box-shadow: 0 4px 0 #050010; font-family: var(--pixel); font-size: clamp(9px, 1.3vw, 11px); line-height: 1;
+}
+.day-btn[aria-checked="true"] { background: linear-gradient(135deg, #9d4edd, #d800ff); color: #fff; border-color: #fff; box-shadow: 0 0 18px var(--neon), 0 4px 0 #3a0060; }
+.day-btn:disabled { opacity: .35; cursor: not-allowed; }
+.day-btn .stars svg { width: 12px; height: 12px; }
+.stars { display: inline-flex; gap: 2px; }
+.stars svg { display: block; }
+.big-stars svg { width: clamp(34px, 7vw, 52px); height: clamp(34px, 7vw, 52px); }
+.big-stars svg.on { animation: starPop .45s ease-out both; filter: drop-shadow(0 0 8px #ffea00); }
+.big-stars svg:nth-child(2) { animation-delay: .25s; } .big-stars svg:nth-child(3) { animation-delay: .5s; }
+@keyframes starPop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+#over.win #over-title { color: var(--green); text-shadow: 0 0 26px var(--green), .06em .06em 0 #004a28; }
+#countdown { flex-direction: column; gap: 10px; }
+#countdown .sub { font-family: var(--pixel); font-size: clamp(11px, 2.6vmin, 18px); line-height: 1.4; color: var(--cyan); text-shadow: 0 0 10px var(--cyan), 2px 2px 0 #000; animation: fadeIn .3s both; }
 .cigs { display: flex; flex-direction: column; gap: 2px; }
 .cigs i { display: block; width: 20px; height: 4px; background: linear-gradient(90deg, #ff9800 0 30%, #f8fafc 30% 85%, #ff3d00 85%); box-shadow: 0 0 0 1px #160a24; }
 
@@ -456,8 +481,13 @@ body.no-crt #crt { display: none; }
     </div>
 
     <div class="menu-section sec-diff">
+      <div class="mode-bar" role="radiogroup" aria-label="Modo / Mode">
+        <button class="mode-btn" data-mode="story" role="radio" aria-checked="true" data-i18n="modeStory">JORNADA</button>
+        <button class="mode-btn" data-mode="arcade" role="radio" aria-checked="false" data-i18n="modeArcade">ARCADE</button>
+      </div>
       <h2 class="menu-title" id="t-choose-diff" data-i18n="chooseDiff">DIFICULTAD</h2>
-      <div class="diff-grid" role="radiogroup" aria-labelledby="t-choose-diff">
+      <div class="day-grid" id="day-grid" role="radiogroup" aria-labelledby="t-choose-diff" hidden></div>
+      <div class="diff-grid" id="diff-grid" role="radiogroup" aria-labelledby="t-choose-diff">
         <button class="diff-btn" data-diff="easy" role="radio" aria-checked="true"><span class="cigs" data-cigs="1"></span><span data-i18n="easy">FÁCIL</span></button>
         <button class="diff-btn" data-diff="mod" role="radio" aria-checked="false"><span class="cigs" data-cigs="2"></span><span data-i18n="mod">MODERADO</span></button>
         <button class="diff-btn" data-diff="ext" role="radio" aria-checked="false"><span class="cigs" data-cigs="3"></span><span data-i18n="ext">ADICTO EXTREMO</span></button>
@@ -522,7 +552,7 @@ body.no-crt #crt { display: none; }
       </div>
     </div>
     <div class="hud-best">
-      <span class="hud-label" data-i18n="best">RÉCORD</span>
+      <span class="hud-label" id="hud-best-label">RÉCORD</span>
       <span class="hud-val" id="hud-best">0</span>
     </div>
     <button id="btn-pause" class="icon-btn" data-i18n-label="pause">
@@ -557,6 +587,7 @@ body.no-crt #crt { display: none; }
         <p id="over-score"></p>
         <p id="over-best"></p>
         <div class="modal-buttons">
+          <button id="btn-next" class="btn-primary" data-i18n="nextDay" hidden>SIGUIENTE DÍA</button>
           <button id="btn-retry" class="btn-primary" data-i18n="tryAgain">INTENTARLO DE NUEVO</button>
           <button id="btn-menu-o" class="btn" data-i18n="menu">MENÚ</button>
         </div>
@@ -606,22 +637,25 @@ const XMAS_COLS = ['#ff1744', '#ffea00', '#00e5ff', '#76ff03', '#ff4fd8'];
 /* ---------- Guardado (si el navegador no deja, el juego sigue sin guardar) ---------- */
 const Store = {
   KEY: 'smokingSimulator.save.v2',
-  data: { lang: 'es', char: 'alpes', diff: 'easy', music: true, sfx: true, crt: true, best: {} },
+  data: { lang: 'es', char: 'alpes', diff: 'easy', mode: 'story', day: 1, music: true, sfx: true, crt: true, best: {}, stars: {} },
   load() {
     try {
       const raw = localStorage.getItem(this.KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
       if (d && typeof d === 'object') {
-        const best = Object.assign({}, d.best || {});
+        const best = Object.assign({}, d.best || {}), stars = Object.assign({}, d.stars || {});
         Object.assign(this.data, d);
-        this.data.best = best;
+        this.data.best = best; this.data.stars = stars;
       }
     } catch (e) { /* sin almacenamiento */ }
   },
   save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) { /* sin almacenamiento */ } },
   best(c, d) { return this.data.best[c + '_' + d] || 0; },
-  setBest(c, d, v) { this.data.best[c + '_' + d] = v; this.save(); }
+  setBest(c, d, v) { this.data.best[c + '_' + d] = v; this.save(); },
+  stars(c, day) { return this.data.stars[c + '_' + day] || 0; },
+  setStars(c, day, v) { if (v > this.stars(c, day)) { this.data.stars[c + '_' + day] = v; this.save(); } },
+  unlocked(c, day) { return day <= 1 || this.stars(c, day - 1) > 0; }
 };
 Store.load();
 
@@ -630,6 +664,14 @@ Store.load();
 const DICT = {
   es: {
     chooseChar: 'ELIGE PERSONAJE', chooseDiff: 'DIFICULTAD',
+    modeStory: 'JORNADA', modeArcade: 'ARCADE', chooseDay: 'ELIGE DÍA', day: 'DÍA', dayN: 'DÍA ',
+    nextDay: 'SIGUIENTE DÍA', retryDay: 'REPETIR DÍA', dayClear: '¡JORNADA SUPERADA!', weekClear: '¡SEMANA SUPERADA!',
+    noGoal: '¡NO LLEGASTE AL OBJETIVO!', timeUp: '¡FIN DEL TURNO!', goalTxt: 'OBJETIVO: ', goalDone: '¡OBJETIVO!',
+    caughtN: 'PILLADO POR EL JEFE: ', times: ' VECES', perfect: '¡NI TE HA VISTO!', newStars: '¡NUEVO RÉCORD DE ESTRELLAS!',
+    boss: 'JEFE', caught: '¡A TRABAJAR!', clock: 'HORA',
+    instGoal: ['clock', 'TURNO', 'Consigue *{n} {u}* antes de las *18:00*. Más = más estrellas.'],
+    instBoss: ['boss', 'JEFE', 'El *jefe* patrulla. Si te ve *fumando* o *parado* con una tarea pendiente, te quita *5 segundos*. ¡Que no te pille!'],
+    instRoad: ['clock', 'TURNO', 'Recorre *{n} metros* antes de las *18:00*. Más = más estrellas.'],
     easy: 'FÁCIL', mod: 'MODERADO', ext: 'ADICTO EXTREMO',
     continue: 'CONTINUAR', instTitle: 'INSTRUCCIONES', accept: 'ACEPTAR', back: 'VOLVER',
     tryAgain: 'INTENTARLO DE NUEVO', menu: 'MENÚ', resume: 'SEGUIR', restart: 'REINICIAR', paused: 'PAUSA',
@@ -681,6 +723,14 @@ const DICT = {
   },
   en: {
     chooseChar: 'CHOOSE CHARACTER', chooseDiff: 'DIFFICULTY',
+    modeStory: 'WORKDAY', modeArcade: 'ARCADE', chooseDay: 'CHOOSE DAY', day: 'DAY', dayN: 'DAY ',
+    nextDay: 'NEXT DAY', retryDay: 'RETRY DAY', dayClear: 'SHIFT COMPLETE!', weekClear: 'WEEK COMPLETE!',
+    noGoal: "YOU DIDN'T HIT THE TARGET!", timeUp: 'SHIFT OVER!', goalTxt: 'TARGET: ', goalDone: 'TARGET!',
+    caughtN: 'CAUGHT BY THE BOSS: ', times: ' TIMES', perfect: 'THE BOSS NEVER SAW YOU!', newStars: 'NEW STAR RECORD!',
+    boss: 'BOSS', caught: 'BACK TO WORK!', clock: 'TIME',
+    instGoal: ['clock', 'SHIFT', 'Get *{n} {u}* before *6 PM*. More = more stars.'],
+    instBoss: ['boss', 'BOSS', 'The *boss* patrols. If he sees you *smoking* or *standing idle* with a task pending, you lose *5 seconds*. Don\'t get caught!'],
+    instRoad: ['clock', 'SHIFT', 'Ride *{n} metres* before *6 PM*. More = more stars.'],
     easy: 'EASY', mod: 'MODERATE', ext: 'EXTREME ADDICT',
     continue: 'CONTINUE', instTitle: 'INSTRUCTIONS', accept: 'ACCEPT', back: 'BACK',
     tryAgain: 'TRY AGAIN', menu: 'MENU', resume: 'RESUME', restart: 'RESTART', paused: 'PAUSED',
@@ -743,6 +793,32 @@ const DIFFS = {
   ext:  { urge: 6.0, task: 20, cut: 1.3, level: 3, kask: 0.4 }
 };
 const MIN_TASK_TIME = 3;
+/* ---------- Modo Jornada: 7 días por personaje ----------
+   shift = duración del turno en segundos (de 09:00 a 18:00).
+   goal = objetivo de cada día; para Kask son metros.
+   boss = velocidad del jefe (0 = no hay jefe ese día). */
+const DAYS = [
+  { shift: 75,  urge: 1.9, task: 30, cut: 0.5, kask: 0.00, boss: 0 },
+  { shift: 85,  urge: 2.3, task: 28, cut: 0.7, kask: 0.05, boss: 30 },
+  { shift: 90,  urge: 2.8, task: 25, cut: 0.9, kask: 0.10, boss: 34 },
+  { shift: 95,  urge: 3.3, task: 23, cut: 1.0, kask: 0.15, boss: 38 },
+  { shift: 100, urge: 3.9, task: 21, cut: 1.1, kask: 0.22, boss: 42 },
+  { shift: 105, urge: 4.6, task: 20, cut: 1.2, kask: 0.30, boss: 46 },
+  { shift: 115, urge: 5.4, task: 19, cut: 1.3, kask: 0.38, boss: 52 }
+];
+const GOALS = {
+  alpes:  [6, 8, 10, 12, 13, 15, 17],
+  lentxo: [7, 9, 11, 13, 14, 16, 18],
+  mane:   [7, 9, 11, 13, 15, 17, 19],
+  jordi:  [6, 8, 10, 11, 13, 14, 16],
+  kask:   [1400, 1900, 2300, 2700, 3100, 3500, 4000]
+};
+const STAR_K = [1, 1.3, 1.6];
+function starsFor(score, goal) { let n = 0; STAR_K.forEach(k => { if (score >= Math.ceil(goal * k)) n++; }); return n; }
+function starSvg(on) {
+  return '<svg viewBox="0 0 10 10" class="' + (on ? 'on' : 'off') + '" aria-hidden="true" shape-rendering="crispEdges"><path fill="' + (on ? '#ffea00' : '#3b1d5e') + '" d="M4 0h2v3h4v2H8v1h1v4H8V9H6V8H4v1H2v1H1V6h1V5H0V3h4z"/></svg>';
+}
+function starsHtml(n) { return starSvg(n >= 1) + starSvg(n >= 2) + starSvg(n >= 3); }
 const RATE = { work: 75, relief: 32, reliefMoto: 35, cook: 80 };
 
 /* ---------- Personajes ----------
@@ -774,6 +850,8 @@ const CHAR_IDS = Object.keys(CHARS);
 if (!DICT[Store.data.lang]) Store.data.lang = 'es';
 if (!CHARS[Store.data.char]) Store.data.char = 'alpes';
 if (!DIFFS[Store.data.diff]) Store.data.diff = 'easy';
+if (Store.data.mode !== 'arcade') Store.data.mode = 'story';
+Store.data.day = clamp(Store.data.day | 0, 1, 7);
 
 /* =====================================================================
    AUDIO — sintetizador 8-bit (efectos) + secuenciador de música
@@ -891,6 +969,7 @@ const Sound = (() => {
     honk() { tone({ type: 'square', f: 415, dur: 0.22, vol: 0.05, lp: 1400 }); tone({ type: 'square', f: 523, dur: 0.22, vol: 0.04, lp: 1400 }); },
     pause() { tone({ type: 'square', f: 660, dur: 0.05, vol: 0.06 }); tone({ type: 'square', f: 440, dur: 0.07, vol: 0.06, t: 0.06 }); },
     cook() { noise({ ft: 'highpass', ff: rand(3000, 6000), dur: 0.08, vol: 0.035 }); if (Math.random() < 0.3) tone({ type: 'sine', f: rand(500, 900), f2: 200, dur: 0.06, vol: 0.03 }); },
+    caught() { tone({ type: 'square', f: 300, f2: 150, dur: 0.18, vol: 0.09 }); tone({ type: 'square', f: 220, f2: 110, dur: 0.25, vol: 0.09, t: 0.18 }); noise({ ft: 'bandpass', ff: 900, q: 3, dur: 0.12, vol: 0.06 }); },
     crash() { noise({ ft: 'lowpass', ff: 2500, ff2: 200, dur: 0.6, vol: 0.5 }); tone({ type: 'square', f: 140, f2: 40, dur: 0.4, vol: 0.2 }); }
   };
 
@@ -1711,6 +1790,14 @@ const ICONS = {
   road(g) {
     R(g, 3, 0, 10, 16, '#334155'); R(g, 3, 0, 1, 16, '#f8fafc'); R(g, 12, 0, 1, 16, '#f8fafc'); R(g, 7, 1, 2, 4, '#ffea00'); R(g, 7, 9, 2, 4, '#ffea00');
     R(g, 0, 0, 3, 16, '#166534'); R(g, 13, 0, 3, 16, '#166534');
+  },
+  clock(g) {
+    disc(g, 8, 8, 7, '#1e293b'); disc(g, 8, 8, 6, '#f8fafc'); R(g, 7, 3, 2, 6, '#1e293b'); R(g, 8, 8, 4, 2, '#e11d48');
+    P(g, 8, 2, '#64748b'); P(g, 14, 8, '#64748b'); P(g, 8, 14, '#64748b'); P(g, 2, 8, '#64748b'); R(g, 6, 0, 4, 1, '#ffea00');
+  },
+  boss(g) {
+    R(g, 4, 1, 8, 2, '#9ca3af'); R(g, 4, 3, 8, 6, '#f7c6a3'); P(g, 6, 5, '#1a0f1f'); P(g, 9, 5, '#1a0f1f'); R(g, 5, 4, 2, 1, '#4b5563'); R(g, 9, 4, 2, 1, '#4b5563');
+    R(g, 5, 7, 6, 1, '#6b7280'); R(g, 2, 10, 12, 6, '#1f2937'); R(g, 6, 10, 4, 6, '#f8fafc'); R(g, 7, 10, 2, 5, '#dc2626'); P(g, 7, 15, '#991b1b');
   }
 };
 function icon(name) { return sprite('ico|' + name, 16, 16, g => (ICONS[name] || ICONS.none)(g)); }
@@ -2511,12 +2598,22 @@ const G = {
   p: null, active: -1, taskLeft: 0, taskMax: 1, maxTask: 30, progress: 0, delay: 1, bonus: 0,
   item: { active: false, x: 0, y: 0, t: 0 }, interacting: false, relieving: false, cooking: false,
   canAct: false, actKey: '', hintT: 0, cook: 0, choco: 0, K: null,
-  stepT: 0, warnT: 0, heartT: 0, smokeT: 0, fxT: 0, viceOn: false
+  stepT: 0, warnT: 0, heartT: 0, smokeT: 0, fxT: 0, viceOn: false,
+  mode: 'arcade', day: 1, goal: 0, shift: 0, dayT: 0, goalHit: false, boss: null, caught: 0, idleT: 0, stars: 0
 };
+const BOSS_LOOK = { id: 'boss', skin: '#f2c19c', hair: '#9ca3af', style: 'bald', shirt: '#f8fafc', vest: '#1f2937', scarf: '#dc2626', pants: '#1f2937', shoes: '#0f172a', mustache: '#6b7280', glasses: '#111827' };
+const BOSS_PENALTY = 5;
 
 const Game = {
-  start(char, diff, orient) {
+  start(char, diff, orient, mode, day) {
     G.char = char; G.diff = diff; G.C = CHARS[char]; G.D = DIFFS[diff];
+    G.mode = mode === 'story' ? 'story' : 'arcade'; G.day = day || 1;
+    G.dayT = 0; G.goalHit = false; G.boss = null; G.caught = 0; G.idleT = 0; G.stars = 0;
+    if (G.mode === 'story') {
+      const d = DAYS[G.day - 1];
+      G.D = { urge: d.urge, task: d.task, cut: d.cut, level: G.day, kask: d.kask, boss: d.boss };
+      G.goal = GOALS[char][G.day - 1]; G.shift = d.shift;
+    }
     G.L = buildLevel(char, orient);
     G.t = 0; G.playT = 0; G.score = 0; G.urge = 0; G.fail = ''; G.dieT = 0; G.tasksDone = 0; G.newBest = false;
     G.active = -1; G.taskLeft = 0; G.taskMax = 1; G.maxTask = G.D.task; G.progress = 0; G.delay = 1.0; G.bonus = 0;
@@ -2533,6 +2630,7 @@ const Game = {
       G.K = null;
       G.p = { x: L.start.x, y: L.start.y, dir: 'up', moving: false, walkT: 0, frame: 0, pose: 'idle', expr: 'normal', prop: '', jit: 0 };
       if (L.place === 'club') for (let i = 0; i < 6; i++) this.spawnPerson();
+      if (G.mode === 'story' && G.D.boss) this.spawnBoss();
     }
     G.state = 'countdown';
   },
@@ -2583,7 +2681,7 @@ const Game = {
     L.stations.forEach((s, i) => { if (!s.ko) avail.push(i); });
     if (!avail.length) return;
     G.active = pick(avail);
-    G.taskLeft = G.maxTask + G.bonus; G.taskMax = G.maxTask; G.bonus = 0; G.progress = 0;
+    G.taskLeft = Math.max(MIN_TASK_TIME, G.maxTask + G.bonus); G.taskMax = G.maxTask; G.bonus = 0; G.progress = 0;
     const st = L.stations[G.active];
     if (st.kind === 'table') st.orderQty = Math.random() < 0.5 ? 1 : 2;
     Sound.sfx.newTask();
@@ -2627,12 +2725,12 @@ const Game = {
   failGame(reason) {
     if (G.state !== 'play') return;
     G.state = 'dying'; G.fail = reason; G.dieT = 1.7;
-    if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if (reason === 'fired' && !G.C.chair) G.p.pose = 'sad'; }
+    if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if ((reason === 'fired' || reason === 'time') && !G.C.chair) G.p.pose = 'sad'; }
     Sound.music.stop(); Sound.engine(0);
     const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 12 : G.L.motoY - 14;
-    if (reason === 'fired') {
+    if (reason === 'fired' || reason === 'time') {
       Sound.sfx.fired();
-      FX.text(tr('fired'), x, y - 26, '#ff1744', 2, { life: 1.7, max: 1.7, vy: -6 });
+      FX.text(tr(reason === 'time' ? 'timeUp' : 'fired'), x, y - 26, '#ff1744', reason === 'time' ? 1 : 2, { life: 1.7, max: 1.7, vy: -6 });
       FX.kick(4);
     } else {
       Sound.sfx.explode(); FX.kick(10); FX.flash(reason === 'crash' ? '#ff1744' : '#ffffff', 0.85);
@@ -2657,9 +2755,19 @@ const Game = {
       if (s.happy > 0) s.happy -= dt;
     }
     if (G.item.active) G.item.t += dt;
+    if (G.boss) this.bossAnim(dt);
     if (G.state === 'play') {
       G.playT = (G.playT || 0) + dt;
       if (G.C.moto) this.updateRoad(dt); else this.updateRoom(dt);
+      if (G.mode === 'story' && G.state === 'play') this.updateShift(dt);
+    } else if (G.state === 'clear') {
+      G.dieT -= dt;
+      if (G.C.moto) this.roadVisuals(dt, Math.max(0, G.dieT / 2));
+      if (G.dieT > 0.6 && Math.random() < dt * 14) {
+        const W = G.L.W;
+        FX.burst(rand(20, W - 20), rand(20, G.L.H * 0.5), 10, { kind: 'confetti', color: ['#00ff88', '#ffea00', '#00f0ff', '#ff00ff'], smin: 30, smax: 90, up: -40, grav: 160, lmin: 0.6, lmax: 1.1 });
+      }
+      if (G.dieT <= 0) { G.state = 'over'; UI.showOver(); }
     } else if (G.state === 'countdown') {
       if (G.C.moto) this.roadVisuals(dt, 0.35);
     } else if (G.state === 'dying') {
@@ -2769,8 +2877,110 @@ const Game = {
     if (!G.relieving) { G.viceOn = false; G.smokeT = 0; }
     if (!G.relieving) G.urge += D.urge * dt;
     this.stressFx(dt, p.x, p.y - 22);
+    if (G.boss) this.updateBoss(dt);
     if (G.urge >= 100) { G.urge = 100; this.failGame('boom'); return; }
     this.poseFor(p);
+  },
+
+  /* ---------- MODO JORNADA ---------- */
+  clockText() {
+    const m = Math.floor(9 * 60 + clamp(G.dayT / Math.max(1, G.shift), 0, 1) * 9 * 60);
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  },
+  updateShift(dt) {
+    G.dayT += dt;
+    if (!G.goalHit && G.score >= G.goal) {
+      G.goalHit = true;
+      Sound.sfx.record(); FX.kick(3);
+      const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 50 : G.L.motoY - 60;
+      FX.text(tr('goalDone'), x, y, '#00ff88', 2, { life: 1.4, max: 1.4, vy: -10 });
+    }
+    if (G.dayT >= G.shift) {
+      G.dayT = G.shift;
+      if (G.score >= G.goal) this.clearDay(); else this.failGame('time');
+    }
+  },
+  clearDay() {
+    G.state = 'clear'; G.dieT = 2.2;
+    G.stars = starsFor(G.score, G.goal);
+    G.interacting = G.relieving = false; G.viceOn = false;
+    if (G.p) { this.poseFor(G.p); G.p.pose = 'up'; G.p.expr = 'happy'; G.p.prop = ''; }
+    Sound.music.stop(); Sound.engine(0); Sound.sfx.complete();
+    const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 40 : G.L.motoY - 50;
+    FX.text(tr('timeUp'), x, y, '#ffea00', 2, { life: 2, max: 2, vy: -6 });
+    FX.ring(x, y + 20, 40, '#00ff88');
+  },
+  bossFree(x, y) {
+    const L = G.L, b = { x: x - 6, y: y - 6, w: 12, h: 6 };
+    for (const s of L.solids()) if (hit(b, grow(s, 4))) return false;
+    if (L.zone && hit(b, grow(L.zone, 8))) return false;
+    return x > 10 && x < L.indoor.x + L.indoor.w - 10 && y > L.floorTop + 10 && y < L.indoor.y + L.indoor.h - 6;
+  },
+  bossTarget() {
+    const A = G.L.spawn;
+    for (let n = 0; n < 60; n++) {
+      const x = Math.round(rand(A.x0, A.x1)), y = Math.round(rand(A.y0 + 8, A.y1));
+      if (this.bossFree(x, y)) return { x, y };
+    }
+    return { x: G.boss ? G.boss.x : G.L.start.x, y: G.boss ? G.boss.y : G.L.start.y };
+  },
+  spawnBoss() {
+    const L = G.L;
+    const st = L.orient === 'land' ? { x: 300, y: 150 } : { x: 150, y: 255 };
+    G.boss = { x: st.x, y: st.y, dir: 'left', frame: 0, walkT: 0, moving: false, wait: 1.5, look: 0, alert: 0, cool: 0, stuck: 0, seen: false, t: { x: st.x, y: st.y } };
+    G.boss.t = this.bossTarget();
+  },
+  bossAnim(dt) {
+    const b = G.boss;
+    if (G.state !== 'play') { b.moving = false; b.frame = 0; }
+  },
+  bossFacing(b) {
+    return b.dir === 'left' ? [-1, 0] : b.dir === 'right' ? [1, 0] : b.dir === 'up' ? [0, -1] : [0, 1];
+  },
+  updateBoss(dt) {
+    const b = G.boss, p = G.p, sp = G.D.boss;
+    if (b.cool > 0) b.cool -= dt;
+    // --- movimiento: va de un punto a otro y se para a mirar ---
+    if (b.wait > 0) {
+      b.wait -= dt; b.moving = false; b.frame = 0;
+      b.look -= dt;
+      if (b.look <= 0) { b.look = rand(0.6, 1.2); b.dir = pick(['left', 'right', 'down', 'up', 'left', 'right']); }
+      if (b.wait <= 0) b.t = this.bossTarget();
+    } else {
+      const dx = b.t.x - b.x, dy = b.t.y - b.y, d = Math.hypot(dx, dy);
+      if (d < 3) { b.wait = rand(1.2, 2.8); b.look = 0; }
+      else {
+        const vx = dx / d * sp * dt, vy = dy / d * sp * dt;
+        const ox = b.x, oy = b.y;
+        b.x += vx; if (!this.bossFree(b.x, b.y)) b.x = ox;
+        b.y += vy; if (!this.bossFree(b.x, b.y)) b.y = oy;
+        if (b.x === ox && b.y === oy) { b.stuck += dt; if (b.stuck > 0.5) { b.stuck = 0; b.t = this.bossTarget(); } }
+        else b.stuck = 0;
+        b.moving = true;
+        b.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        b.walkT += dt * 7; b.frame = Math.floor(b.walkT) % 4;
+      }
+    }
+    // --- ¿te está viendo escaquearte? ---
+    if (G.active >= 0 && !G.interacting && !p.moving && !G.relieving) G.idleT += dt; else G.idleT = 0;
+    const slacking = G.relieving || (G.active >= 0 && G.idleT > 1.2);
+    const ex = p.x - b.x, ey = (p.y - 10) - (b.y - 10), dist = Math.hypot(ex, ey);
+    const [fx, fy] = this.bossFacing(b);
+    const facing = dist > 0 ? (ex * fx + ey * fy) / dist : 1;
+    const range = G.relieving ? 95 : 70;
+    b.seen = slacking && b.cool <= 0 && dist < range && (facing > 0.35 || dist < 22);
+    if (b.seen) b.alert += dt * (dist < 40 ? 2.4 : 1.6);
+    else b.alert = Math.max(0, b.alert - dt * 0.8);
+    if (b.alert >= 1) {
+      b.alert = 0; b.cool = 3.5; G.caught++; G.idleT = 0;
+      if (G.active >= 0) G.taskLeft = Math.max(0.5, G.taskLeft - BOSS_PENALTY); else G.bonus -= BOSS_PENALTY;
+      b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
+      b.wait = 1.6; b.look = 1.6; b.moving = false;
+      Sound.sfx.caught(); FX.kick(4); FX.flash('#ff1744', 0.25);
+      FX.text(tr('caught'), b.x, b.y - 38, '#ff1744', 1, { life: 1.3, max: 1.3 });
+      FX.text('-' + BOSS_PENALTY + ' SEG'.replace('SEG', Store.data.lang === 'en' ? 'SEC' : 'SEG'), p.x, p.y - 34, '#ff3d6e', 1);
+      if (navigator.vibrate) { try { navigator.vibrate([40, 40, 40]); } catch (e) { } }
+    }
   },
 
   fxTick(dt, every, fn) { G.fxT -= dt; if (G.fxT <= 0) { G.fxT = every; fn(); } },
@@ -2968,6 +3178,7 @@ const Render = {
     const L = G.L;
     g.drawImage(L.bg, 0, 0);
     this.under(g, t);
+    this.bossCone(g, t);
     const list = [];
     for (const pr of L.props) list.push({ y: pr.y, f: () => this.prop(g, pr, t) });
     L.stations.forEach((st, i) => list.push({ y: st.kind === 'person' ? (st.ko ? -1 : st.y) : st.y + st.h, f: () => this.station(g, st, i, t) }));
@@ -2975,12 +3186,55 @@ const Render = {
     if (L.booth) list.push({ y: L.booth.y + L.booth.h, f: () => this.booth(g, t) });
     if (G.item.active) list.push({ y: G.item.y, f: () => this.item(g, t) });
     if (G.p) list.push({ y: G.p.y + 0.5, f: () => this.player(g, t) });
+    if (G.boss) list.push({ y: G.boss.y + 0.4, f: () => this.boss(g, t) });
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.f();
     this.over(g, t);
     FX.draw(g);
     this.taskUI(g, t);
+    if (G.boss) this.bossUI(g, t);
+    if (G.mode === 'story') this.clockUI(g, L.W - 4, 3, 'right');
     FX.drawTexts(g);
+  },
+
+  /* ---------- jefe ---------- */
+  bossCone(g, t) {
+    const b = G.boss;
+    if (!b || G.state !== 'play') return;
+    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = 62, spread = 0.5;
+    const ox = b.x, oy = b.y - 6;
+    const hot = b.seen || b.cool > 0;
+    g.fillStyle = hot ? 'rgba(255,23,68,0.16)' : 'rgba(255,234,0,0.07)';
+    g.beginPath(); g.moveTo(ox, oy);
+    for (let k = -4; k <= 4; k++) { const aa = a + spread * k / 4; g.lineTo(ox + Math.cos(aa) * len, oy + Math.sin(aa) * len); }
+    g.closePath(); g.fill();
+  },
+  boss(g, t) {
+    const b = G.boss;
+    oval(g, b.x, b.y, 5, 2, 'rgba(0,0,0,0.38)');
+    const angry = b.cool > 0 || G.state === 'dying';
+    const happy = G.state === 'clear';
+    drawChar(g, BOSS_LOOK, { dir: b.dir, frame: b.frame, pose: angry && b.cool > 2 ? 'up' : 'idle', expr: happy ? 'happy' : angry ? 'angry' : 'normal' }, b.x, b.y);
+  },
+  bossUI(g, t) {
+    const b = G.boss;
+    if (G.state !== 'play') return;
+    const top = b.y - 38, bob = Math.round(Math.sin(t * 8) * 1.5);
+    if (b.cool > 0) {
+      disc(g, b.x, top + bob, 6, OUTLINE); disc(g, b.x, top + bob, 5, '#ff1744');
+      ptext(g, '!', b.x, top - 3 + bob, '#ffffff', 1, 'center');
+    } else if (b.alert > 0.05) {
+      const w = 22;
+      R(g, b.x - w / 2, top + 4, w, 4, OUTLINE); R(g, b.x - w / 2 + 1, top + 5, Math.round((w - 2) * clamp(b.alert, 0, 1)), 2, b.alert > 0.6 ? '#ff1744' : '#ffea00');
+      if (Math.floor(t * 6) % 2 === 0) ptextOutlined(g, '?', b.x, top - 6, '#ffea00', 1, 'center');
+    }
+  },
+  clockUI(g, x, y, align) {
+    const label = Game.clockText(), w = textW(label) + 6;
+    const bx = align === 'right' ? x - w : x;
+    const late = G.dayT / Math.max(1, G.shift) > 0.85 && G.state === 'play';
+    R(g, bx, y, w, 11, 'rgba(4,0,12,0.8)'); frameRect(g, bx, y, w, 11, late ? '#ff1744' : '#00f0ff');
+    ptext(g, label, bx + 3, y + 2, late && Math.floor(G.t * 4) % 2 ? '#ff1744' : '#ffffff', 1);
   },
 
   under(g, t) {
@@ -3261,6 +3515,7 @@ const Render = {
     }
     FX.draw(g);
     FX.drawTexts(g);
+    if (G.mode === 'story') this.clockUI(g, 3, 3, 'left');
     const kmh = Math.round((360 + Math.min(G.score * 0.5, 400)) * 0.08 * 3.6 * K.factor);
     const label = kmh + ' KM/H';
     R(g, 3, H - 14, textW(label) + 6, 11, 'rgba(4,0,12,0.75)'); frameRect(g, 3, H - 14, textW(label) + 6, 11, '#e11d48');
@@ -3440,6 +3695,16 @@ const UI = {
     }
     document.querySelectorAll('.cigs').forEach(el => { for (let i = 0; i < +el.dataset.cigs; i++) el.appendChild(document.createElement('i')); });
     document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.select(); this.setDiff(b.dataset.diff); }));
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.select(); this.setMode(b.dataset.mode); }));
+    const dg = $('day-grid');
+    for (let d = 1; d <= 7; d++) {
+      const b = document.createElement('button');
+      b.className = 'day-btn'; b.dataset.day = d; b.setAttribute('role', 'radio');
+      b.innerHTML = '<span class="dn"></span><span class="stars"></span>';
+      b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.select(); this.setDay(d); });
+      dg.appendChild(b);
+    }
+    $('btn-next').addEventListener('click', () => { Sound.sfx.click(); Store.data.day = Math.min(7, Store.data.day + 1); Store.save(); this.restart(); });
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.setLang(b.dataset.lang); }));
     $('btn-continue').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.showHowto(); });
     $('btn-back').addEventListener('click', () => { Sound.sfx.back(); this.show('menu'); });
@@ -3501,7 +3766,7 @@ const UI = {
     document.documentElement.lang = Store.data.lang;
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-label]').forEach(el => { const s = tr(el.dataset.i18nLabel); el.setAttribute('aria-label', s); el.title = s; });
-    document.querySelectorAll('.char-card').forEach(b => { b.querySelector('.char-place').textContent = tr(b.dataset.char + '_place'); b.querySelector('.lbl').textContent = tr('best'); });
+    document.querySelectorAll('.char-card').forEach(b => { b.querySelector('.char-place').textContent = tr(b.dataset.char + '_place'); });
     this.refreshMenu();
     this.syncToggles();
   },
@@ -3514,6 +3779,17 @@ const UI = {
     Store.data.char = id; Store.save();
     document.querySelectorAll('.char-card').forEach(b => b.setAttribute('aria-checked', b.dataset.char === id));
     document.documentElement.style.setProperty('--accent', CHARS[id].accent);
+    if (!Store.unlocked(id, Store.data.day)) { let d = 1; while (d < 7 && Store.unlocked(id, d + 1)) d++; Store.data.day = d; Store.save(); }
+    this.refreshMenu();
+  },
+  setMode(m) {
+    Store.data.mode = m === 'arcade' ? 'arcade' : 'story'; Store.save();
+    this.refreshMenu();
+  },
+  setDay(d) {
+    if (!Store.unlocked(Store.data.char, d)) return;
+    Store.data.day = d; Store.save();
+    this.refreshMenu();
   },
   setDiff(d, quiet) {
     Store.data.diff = d; Store.save();
@@ -3521,9 +3797,30 @@ const UI = {
     this.refreshMenu();
   },
   refreshMenu() {
+    const story = Store.data.mode === 'story';
     document.querySelectorAll('.char-card').forEach(b => {
-      const v = Store.best(b.dataset.char, Store.data.diff);
-      b.querySelector('b').textContent = CHARS[b.dataset.char].moto ? v + ' M' : v;
+      const id = b.dataset.char;
+      if (story) {
+        let done = 0; for (let d = 1; d <= 7; d++) if (Store.stars(id, d) > 0) done++;
+        b.querySelector('.lbl').textContent = tr('day');
+        b.querySelector('b').textContent = done + '/7';
+      } else {
+        const v = Store.best(id, Store.data.diff);
+        b.querySelector('.lbl').textContent = tr('best');
+        b.querySelector('b').textContent = CHARS[id].moto ? v + ' M' : v;
+      }
+    });
+    document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === Store.data.mode));
+    $('t-choose-diff').textContent = tr(story ? 'chooseDay' : 'chooseDiff');
+    $('day-grid').hidden = !story; $('diff-grid').hidden = story;
+    const c = Store.data.char;
+    document.querySelectorAll('.day-btn').forEach(b => {
+      const d = +b.dataset.day, open = Store.unlocked(c, d);
+      b.disabled = !open;
+      b.setAttribute('aria-checked', d === Store.data.day);
+      b.querySelector('.dn').textContent = open ? tr('dayN') + d : '🔒';
+      b.querySelector('.stars').innerHTML = starsHtml(Store.stars(c, d));
+      b.setAttribute('aria-label', tr('dayN') + d + (open ? ' · ' + Store.stars(c, d) + '/3' : ''));
     });
   },
   menuKey(e) {
@@ -3555,7 +3852,15 @@ const UI = {
     $('howto-sub').textContent = tr(id + '_title');
     $('howto-port').style.borderColor = C.accent; $('howto-port').style.boxShadow = '0 0 18px ' + C.accent;
     const ul = $('howto-list'); ul.textContent = '';
-    for (const [ico, badge, txt] of tr(id + '_inst')) {
+    const rows = tr(id + '_inst').slice();
+    if (Store.data.mode === 'story') {
+      const day = Store.data.day, goal = GOALS[id][day - 1];
+      const g = (C.moto ? tr('instRoad') : tr('instGoal')).slice();
+      g[1] = tr('dayN') + day; g[2] = g[2].replace('{n}', goal).replace('{u}', tr(id + '_score').toLowerCase());
+      rows.unshift(g);
+      if (DAYS[day - 1].boss && !C.moto) rows.splice(2, 0, tr('instBoss'));
+    }
+    for (const [ico, badge, txt] of rows) {
       const li = document.createElement('li');
       const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv.setAttribute('aria-hidden', 'true');
       cv.getContext('2d').drawImage(icon(ico), 0, 0);
@@ -3587,7 +3892,7 @@ const UI = {
     let aw = r.width;
     if (this.touch && !portrait) aw -= 2 * Math.min(170, Math.max(124, r.width * 0.19));
     const orient = aw / Math.max(1, r.height) < 1.0 ? 'port' : 'land';
-    Game.start(id, Store.data.diff, orient);
+    Game.start(id, Store.data.diff, orient, Store.data.mode, Store.data.day);
     const cv = $('game'); cv.width = G.L.W; cv.height = G.L.H;
     this.ctx = cv.getContext('2d');
     this.layout(); this.setupHud();
@@ -3604,7 +3909,8 @@ const UI = {
     draw('hud-ico', C.icon); draw('hud-urge-ico', C.vice === 'drink' ? 'beer' : 'cig');
     $('hud-inv').hidden = id !== 'jordi';
     this.best = Store.best(id, Store.data.diff);
-    $('hud-best').textContent = this.best;
+    $('hud-best-label').textContent = tr(G.mode === 'story' ? 'day' : 'best');
+    $('hud-best').textContent = G.mode === 'story' ? G.day + '/7' : this.best;
     $('act-label').innerHTML = tr(id + '_btn');
     this.hc = { score: -1, urge: -1, choco: -1, act: '' };
     $('hud-score').textContent = '0';
@@ -3614,12 +3920,17 @@ const UI = {
     const hc = this.hc;
     if (G.score !== hc.score) {
       const el = $('hud-score');
-      el.textContent = G.score;
+      el.textContent = G.mode === 'story' ? G.score + '/' + G.goal : G.score;
       if (hc.score >= 0 && !G.C.moto) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
       hc.score = G.score;
-      const beat = G.score > this.best && this.best > 0;
-      $('hud-best').textContent = Math.max(this.best, G.score);
-      $('hud-best').parentElement.classList.toggle('beaten', beat);
+      if (G.mode === 'story') {
+        el.style.color = G.score >= G.goal ? 'var(--green)' : '';
+      } else {
+        el.style.color = '';
+        const beat = G.score > this.best && this.best > 0;
+        $('hud-best').textContent = Math.max(this.best, G.score);
+        $('hud-best').parentElement.classList.toggle('beaten', beat);
+      }
     }
     const u = Math.round(G.urge * 2) / 2;
     if (u !== hc.urge) {
@@ -3660,6 +3971,11 @@ const UI = {
         s.textContent = step < 3 ? String(3 - step) : tr(G.char + '_go');
         if (step === 3) s.className = 'go';
         box.appendChild(s);
+        if (G.mode === 'story') {
+          const sub = document.createElement('div'); sub.className = 'sub';
+          sub.textContent = tr('dayN') + G.day + ' · ' + tr('goalTxt') + G.goal + ' ' + tr(G.char + '_score');
+          box.appendChild(sub);
+        }
         if (step < 3) Sound.sfx.count();
         else { Sound.sfx.go(); if (G.state === 'countdown') G.state = 'play'; Sound.music.play(TRACK[G.L.place]); }
       } else { box.classList.remove('show'); box.textContent = ''; this.cd = null; }
@@ -3702,9 +4018,13 @@ const UI = {
     this.show('menu'); this.refreshMenu(); Sound.music.play('menu');
   },
   showOver() {
+    const ov = $('over'), next = $('btn-next'), retry = $('btn-retry');
+    ov.classList.remove('win'); next.hidden = true; retry.className = 'btn-primary'; retry.textContent = tr('tryAgain');
+    if (G.mode === 'story') { this.showDayEnd(); return; }
     const id = G.char, d = Store.data.diff, best = Store.best(id, d);
     const isNew = G.score > best && G.score > 0;
     if (isNew) Store.setBest(id, d, G.score);
+    $('over-title').textContent = tr('gameOver');
     $('over-reason').textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : 'despedido');
     $('over-score').textContent = tr('scoreIs') + G.score + ' ' + tr(id + '_score');
     const ob = $('over-best');
@@ -3714,6 +4034,33 @@ const UI = {
     if (isNew) setTimeout(() => Sound.sfx.record(), 300);
     $('sr-live').textContent = $('over-reason').textContent + ' ' + $('over-score').textContent;
     setTimeout(() => $('btn-retry').focus({ preventScroll: true }), 60);
+  },
+  showDayEnd() {
+    const id = G.char, win = G.state === 'over' && !G.fail, ov = $('over');
+    const title = $('over-title'), reason = $('over-reason'), score = $('over-score'), ob = $('over-best');
+    const next = $('btn-next'), retry = $('btn-retry');
+    retry.textContent = tr('retryDay');
+    score.textContent = tr('scoreIs') + G.score + ' / ' + G.goal + ' ' + tr(id + '_score');
+    ob.classList.remove('new-best');
+    if (win) {
+      const prev = Store.stars(id, G.day);
+      Store.setStars(id, G.day, G.stars);
+      ov.classList.add('win');
+      title.textContent = tr(G.day === 7 ? 'weekClear' : 'dayClear');
+      reason.innerHTML = '<span class="stars big-stars">' + starsHtml(G.stars) + '</span>';
+      let line = G.boss ? (G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : tr('perfect')) : '';
+      if (G.stars > prev && prev > 0) { line = tr('newStars'); ob.classList.add('new-best'); }
+      ob.textContent = line;
+      if (G.day < 7) { next.hidden = false; retry.className = 'btn'; }
+      setTimeout(() => Sound.sfx.record(), 300);
+    } else {
+      title.textContent = tr('gameOver');
+      reason.textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : G.fail === 'time' ? 'noGoal' : 'despedido');
+      ob.textContent = G.boss && G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : '';
+    }
+    ov.classList.add('show');
+    $('sr-live').textContent = title.textContent + ' ' + score.textContent;
+    setTimeout(() => (win && G.day < 7 ? next : retry).focus({ preventScroll: true }), 60);
   },
 
   /* ---------- fondo synthwave y animaciones del menú ---------- */
