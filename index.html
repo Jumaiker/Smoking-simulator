@@ -103,17 +103,6 @@ body.playing #bg { opacity: .35; }
 #title-cig { width: clamp(130px, 22vw, 190px); height: auto; aspect-ratio: 80 / 24; filter: drop-shadow(0 0 8px rgba(216, 0, 255, .75)); }
 
 /* ---------- Idioma ---------- */
-.lang-bar {
-  display: flex; gap: 8px; padding: 5px; border-radius: 999px;
-  background: rgba(255, 255, 255, .05); border: 1.5px solid rgba(216, 0, 255, .45);
-  box-shadow: 0 0 18px rgba(216, 0, 255, .2);
-}
-.lang-btn {
-  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px;
-  border-radius: 999px; border: 2px solid rgba(157, 78, 221, .6);
-  background: rgba(16, 0, 43, .8); color: var(--text-soft); font-size: clamp(19px, 2.6vw, 23px);
-}
-.lang-btn[aria-pressed="true"] { background: linear-gradient(135deg, rgba(216, 0, 255, .9), rgba(123, 44, 191, .95)); color: #fff; border-color: #fff; box-shadow: 0 0 20px var(--neon); }
 .flag { width: 24px; height: 16px; border-radius: 2px; flex: none; }
 
 /* ---------- Secciones ---------- */
@@ -156,9 +145,9 @@ body.playing #bg { opacity: .35; }
   color: var(--text-soft); background: rgba(16, 0, 43, .8); border: 2px solid rgba(157, 78, 221, .55);
 }
 .mode-btn[aria-checked="true"] { color: #0b0117; background: linear-gradient(135deg, #00f0ff, #00ff88); border-color: #fff; box-shadow: 0 0 16px rgba(0, 240, 255, .7); }
-.day-grid { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.day-grid { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; width: 100%; }
 .day-btn {
-  width: clamp(58px, 9vw, 74px); min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: calc((100% - 36px) / 7); max-width: 74px; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   padding: 4px 2px; border-radius: 10px; background: radial-gradient(circle at 50% 0%, #2e0854, #12012b); color: var(--text-soft);
   border: 2px solid var(--neon-2); box-shadow: 0 4px 0 #050010; font-family: var(--pixel); font-size: clamp(9px, 1.3vw, 11px); line-height: 1;
 }
@@ -203,7 +192,11 @@ body.playing #bg { opacity: .35; }
 .hud-item:disabled { opacity: .3; }
 .hud-item.on { border-color: var(--green); box-shadow: 0 0 14px var(--green); }
 @media (max-width: 560px) { .hud-item { width: 36px; height: 36px; } }
-#btn-shop { display: inline-flex; align-items: center; gap: 6px; }
+#btn-shop { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.menu-cta { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+#btn-lang .lf { display: none; }
+#btn-lang .lf.on { display: block; }
+#btn-lang .flag { width: 26px; height: 18px; }
 #btn-shop[hidden] { display: none; }
 .coin-ico { width: 18px; height: 18px; }
 #over-extra { margin: 0; color: var(--green); font-size: clamp(21px, 3.2vw, 26px); line-height: 1.05; }
@@ -226,7 +219,7 @@ body.playing #bg { opacity: .35; }
   background: radial-gradient(circle at 50% 0%, #2e0854, #12012b); color: var(--text-soft);
   border: 2px solid var(--neon-2); border-radius: 10px; box-shadow: 0 4px 0 #050010, inset 0 1px 0 rgba(255, 255, 255, .2);
 }
-.btn:active, .diff-btn:active, .char-card:active, .lang-btn:active { transform: translateY(3px); }
+.btn:active, .diff-btn:active, .char-card:active { transform: translateY(3px); }
 .icon-btn {
   width: 46px; height: 46px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 10px; background: rgba(16, 0, 43, .85); border: 2px solid var(--neon-2); color: var(--text-soft);
@@ -240,7 +233,7 @@ body.playing #bg { opacity: .35; }
 @media (max-width: 760px) { .menu-foot { position: static; } }
 
 @media (hover: hover) {
-  .btn:hover, .diff-btn:hover, .lang-btn:hover, .icon-btn:hover { border-color: #fff; color: #fff; box-shadow: 0 0 16px var(--neon), 0 4px 0 #050010; }
+  .btn:hover, .diff-btn:hover, .icon-btn:hover { border-color: #fff; color: #fff; box-shadow: 0 0 16px var(--neon), 0 4px 0 #050010; }
   .char-card:hover { border-color: var(--c); }
   .btn-primary:hover { background: #fff; }
 }
@@ -391,7 +384,7 @@ body.no-crt #crt { display: none; }
 #scr-game.moto .steer { display: block; }
 #scr-game.moto #stick-zone, #scr-game.moto #act-btn { display: none; }
 
-@media (max-height: 760px) and (min-width: 761px) {
+@media (max-height: 780px) and (min-width: 761px) {
   .panel { gap: 9px; }
   .char-card { width: clamp(84px, 11vw, 116px); }
   .char-place { display: none; }
@@ -410,7 +403,13 @@ body.no-crt #crt { display: none; }
   .char-card { width: calc((100% - 14px) / 3); max-width: 120px; }
   .char-place { display: none; }
   .diff-btn { padding: 5px 11px; font-size: 20px; gap: 6px; }
-  .lang-btn { min-height: 38px; padding: 3px 11px; }
+  .day-btn { min-height: 46px; gap: 3px; }
+  .day-btn .dl { display: none; }
+  .day-btn .dd { font-size: 14px; }
+  .day-btn .stars svg { width: 9px; height: 9px; }
+  .menu-cta { flex-wrap: nowrap; gap: 8px; }
+  .menu-cta .btn-primary { padding: 6px 18px; }
+  .menu-cta #btn-shop { padding: 6px 12px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .panel { gap: 7px; padding-top: 10px; padding-bottom: 10px; }
@@ -425,15 +424,21 @@ body.no-crt #crt { display: none; }
   .menu-panel {
     display: grid; width: min(900px, calc(100% - 12px)); align-items: center; justify-items: center;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); column-gap: 14px; row-gap: 8px;
-    grid-template-areas: "title chars" "lang chars" "cta diff" "foot diff";
+    grid-template-areas: "title chars" "cta diff" "foot diff";
   }
   .menu-panel .title-wrap { grid-area: title; }
-  .menu-panel .lang-bar { grid-area: lang; }
   .menu-panel .sec-diff { grid-area: diff; }
   .menu-panel .sec-chars { grid-area: chars; align-self: stretch; justify-content: center; }
   .menu-panel .sec-diff { align-self: stretch; justify-content: center; }
   .menu-panel .diff-grid { flex-wrap: nowrap; gap: 6px; }
-  .menu-panel #btn-continue { grid-area: cta; position: static; min-height: 46px; }
+  .menu-panel .menu-cta { grid-area: cta; flex-wrap: nowrap; gap: 8px; }
+  .menu-panel #btn-continue { position: static; min-height: 46px; padding: 6px 18px; }
+  .menu-panel #btn-shop { min-height: 46px; padding: 6px 12px; }
+  .menu-panel .day-btn { min-height: 44px; gap: 3px; }
+  .menu-panel .day-btn .dl { display: none; }
+  .menu-panel .day-btn .dd { font-size: 13px; }
+  .menu-panel .day-btn .stars svg { width: 9px; height: 9px; }
+  .menu-panel #btn-shop { font-size: 11px; }
   .menu-panel .menu-foot { grid-area: foot; position: static; }
   .menu-panel .game-title { font-size: clamp(18px, 3.4vw, 28px); }
   .menu-panel #title-cig { width: 120px; }
@@ -482,6 +487,17 @@ body.no-crt #crt { display: none; }
 .xmas-lights i:nth-child(5n+5) { --b: #ff4fd8; animation-delay: -.9s; }
 @keyframes xmasBulb { 66% { opacity: .3; box-shadow: none; } }
 
+/* Móviles bajos en vertical (iPhone SE, Android pequeños): personajes en una sola fila */
+@media (max-width: 560px) and (max-height: 780px) and (orientation: portrait) {
+  .menu-panel { gap: 7px; }
+  .menu-panel .game-title { font-size: 22px; }
+  .menu-panel .char-grid { flex-wrap: nowrap; gap: 5px; }
+  .menu-panel .char-card { width: calc((100% - 20px) / 5); padding: 4px 2px 5px; gap: 2px; }
+  .menu-panel .char-name { font-size: 8px; }
+  .menu-panel .char-best { font-size: 14px; }
+  .menu-panel .menu-section { padding-top: 7px; padding-bottom: 7px; gap: 7px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -499,17 +515,6 @@ body.no-crt #crt { display: none; }
       <canvas id="title-cig" width="80" height="24" aria-hidden="true"></canvas>
     </header>
 
-    <div class="lang-bar" role="group" aria-label="Idioma / Language">
-      <button class="lang-btn" data-lang="es" aria-pressed="true">
-        <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="3" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/><rect x="7" y="8" width="4" height="4" fill="#c60b1e"/></svg>
-        <span>ESPAÑOL</span>
-      </button>
-      <button class="lang-btn" data-lang="en" aria-pressed="false">
-        <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="ukc"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#ukc)"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="2.2"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="6"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.2"/></g></svg>
-        <span>ENGLISH</span>
-      </button>
-    </div>
-
     <div class="menu-section sec-chars">
       <h2 class="menu-title" id="t-choose-char" data-i18n="chooseChar">ELIGE PERSONAJE</h2>
       <div class="char-grid" id="char-grid" role="radiogroup" aria-labelledby="t-choose-char"></div>
@@ -522,7 +527,6 @@ body.no-crt #crt { display: none; }
       </div>
       <h2 class="menu-title" id="t-choose-diff" data-i18n="chooseDiff">DIFICULTAD</h2>
       <div class="day-grid" id="day-grid" role="radiogroup" aria-labelledby="t-choose-diff" hidden></div>
-      <button id="btn-shop" class="btn" hidden><span data-i18n="shop">TIENDA</span> · <span id="menu-coins">0</span> <canvas class="coin-ico" width="16" height="16" aria-hidden="true"></canvas></button>
       <div class="diff-grid" id="diff-grid" role="radiogroup" aria-labelledby="t-choose-diff">
         <button class="diff-btn" data-diff="easy" role="radio" aria-checked="true"><span class="cigs" data-cigs="1"></span><span data-i18n="easy">FÁCIL</span></button>
         <button class="diff-btn" data-diff="mod" role="radio" aria-checked="false"><span class="cigs" data-cigs="2"></span><span data-i18n="mod">MODERADO</span></button>
@@ -530,9 +534,15 @@ body.no-crt #crt { display: none; }
       </div>
     </div>
 
-    <button id="btn-continue" class="btn-primary" data-i18n="continue">CONTINUAR</button>
+    <div class="menu-cta">
+      <button id="btn-shop" class="btn" hidden><span data-i18n="shop">TIENDA</span> <span id="menu-coins">0</span> <canvas class="coin-ico" width="16" height="16" aria-hidden="true"></canvas></button>
+      <button id="btn-continue" class="btn-primary" data-i18n="continue">CONTINUAR</button>
+    </div>
 
     <div class="menu-foot">
+      <button id="btn-lang" class="icon-btn" aria-label="Idioma / Language" title="Idioma / Language">
+        <span class="lf" data-lang="es"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="3" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/><rect x="7" y="8" width="4" height="4" fill="#c60b1e"/></svg></span><span class="lf" data-lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="ukc"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#ukc)"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="2.2"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="6"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.2"/></g></svg></span>
+      </button>
       <button id="btn-music" class="icon-btn" aria-pressed="true" data-i18n-label="music">
         <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M6 2h8v2H8v7H7v1H6v1H3v-1H2v-2h1V9h3V2zm6 2h2v6h-1v1h-1v1H9v-1H8V9h1V8h3V4z"/></svg>
       </button>
@@ -3890,7 +3900,7 @@ const UI = {
     for (let d = 1; d <= 7; d++) {
       const b = document.createElement('button');
       b.className = 'day-btn'; b.dataset.day = d; b.setAttribute('role', 'radio');
-      b.innerHTML = '<span class="dn"></span><span class="stars"></span>';
+      b.innerHTML = '<span class="dn"><span class="dl"></span><span class="dd"></span></span><span class="stars"></span>';
       b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.select(); this.setDay(d); });
       dg.appendChild(b);
     }
@@ -3905,7 +3915,7 @@ const UI = {
     $('btn-patch').addEventListener('click', () => Game.useItem('patch'));
     ['btn-gum', 'btn-patch'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
     $('btn-next').addEventListener('click', () => { Sound.sfx.click(); G.day = Math.min(7, G.day + 1); this.restart(); });
-    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.setLang(b.dataset.lang); }));
+    $('btn-lang').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.setLang(Store.data.lang === 'es' ? 'en' : 'es'); });
     $('btn-continue').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.showHowto(); });
     $('btn-back').addEventListener('click', () => { Sound.sfx.back(); this.show('menu'); });
     $('btn-accept').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.startGame(); });
@@ -3972,7 +3982,7 @@ const UI = {
   },
   setLang(l, quiet) {
     Store.data.lang = DICT[l] ? l : 'es'; Store.save();
-    document.querySelectorAll('.lang-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === Store.data.lang));
+    document.querySelectorAll('#btn-lang .lf').forEach(f => f.classList.toggle('on', f.dataset.lang === Store.data.lang));
     this.applyI18n();
   },
   setChar(id, quiet) {
@@ -4019,7 +4029,8 @@ const UI = {
       const d = +b.dataset.day, open = Store.unlocked(c, d);
       b.disabled = !open;
       b.setAttribute('aria-checked', d === Store.data.day);
-      b.querySelector('.dn').textContent = open ? tr('dayN') + d : '🔒';
+      b.querySelector('.dl').textContent = open ? tr('dayN') : '';
+      b.querySelector('.dd').textContent = open ? d : '🔒';
       b.querySelector('.stars').innerHTML = starsHtml(Store.stars(c, d));
       b.setAttribute('aria-label', tr('dayN') + d + (open ? ' · ' + Store.stars(c, d) + '/3' : ''));
     });
@@ -4447,10 +4458,37 @@ const UI = {
   }
 };
 
+/* ---------- Tildes en la fuente pixel ----------
+   'Press Start 2P' dibuja las mayúsculas con tilde (Í, Ú…) como minúsculas
+   ("DíA", "MENú"). En los textos con esa fuente se quitan las tildes
+   (la Ñ se ve bien y se mantiene). */
+const PIXEL_ACC = /[ÁÉÍÓÚÜáéíóúü]/g;
+const PIXEL_MAP = { Á: 'A', É: 'E', Í: 'I', Ó: 'O', Ú: 'U', Ü: 'U', á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u' };
+function fixPixelText(node) {
+  if (node.nodeType === 3) {
+    const el = node.parentElement;
+    if (!el || !PIXEL_ACC.test(node.nodeValue)) return;
+    PIXEL_ACC.lastIndex = 0;
+    if (/Press Start/i.test(getComputedStyle(el).fontFamily)) node.nodeValue = node.nodeValue.replace(PIXEL_ACC, c => PIXEL_MAP[c]);
+    return;
+  }
+  if (node.nodeType === 1 && node.tagName !== 'SCRIPT' && node.tagName !== 'STYLE') node.childNodes.forEach(fixPixelText);
+}
+function watchPixelText() {
+  fixPixelText(document.body);
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'characterData') fixPixelText(m.target);
+      else m.addedNodes.forEach(fixPixelText);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+}
+
 /* ---------- arranque y bucle principal ---------- */
 (function boot() {
   UI.init();
   Input.init();
+  watchPixelText();
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
