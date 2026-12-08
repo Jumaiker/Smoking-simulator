@@ -861,7 +861,7 @@ const DICT = {
     instQuit: ['patch', 'RETO', 'Menos {w} = más monedas. Termina la semana con menos de *{m}* y lo habrás *DEJADO*.'],
     modeStory: 'JORNADA', modeArcade: 'ARCADE', chooseDay: 'ELIGE DÍA', day: 'DÍA', dayN: 'DÍA ',
     nextDay: 'SIGUIENTE DÍA', retryDay: 'REPETIR DÍA', dayClear: '¡JORNADA SUPERADA!', weekClear: '¡SEMANA SUPERADA!',
-    noGoal: '¡NO LLEGASTE AL OBJETIVO!', timeUp: '¡FIN DEL TURNO!', goalTxt: 'OBJETIVO: ', goalDone: '¡OBJETIVO!',
+    earlyEnd: 'EL TURNO ACABÓ ANTES, PERO YA HABÍAS CUMPLIDO.', noGoal: '¡NO LLEGASTE AL OBJETIVO!', timeUp: '¡FIN DEL TURNO!', goalTxt: 'OBJETIVO: ', goalDone: '¡OBJETIVO!',
     caughtN: 'PILLADO POR EL JEFE: ', times: ' VECES', perfect: '¡NI TE HA VISTO!', newStars: '¡NUEVO RÉCORD DE ESTRELLAS!',
     boss: 'JEFE', caught: '¡A TRABAJAR!', clock: 'HORA',
     instGoal: ['clock', 'TURNO', 'Consigue *{n} {u}* antes de las *18:00*. Más = más estrellas.'],
@@ -955,7 +955,7 @@ const DICT = {
     instQuit: ['patch', 'CHALLENGE', 'Fewer {w} = more coins. Finish the week under *{m}* and you\'ll have *QUIT*.'],
     modeStory: 'WORKDAY', modeArcade: 'ARCADE', chooseDay: 'CHOOSE DAY', day: 'DAY', dayN: 'DAY ',
     nextDay: 'NEXT DAY', retryDay: 'RETRY DAY', dayClear: 'SHIFT COMPLETE!', weekClear: 'WEEK COMPLETE!',
-    noGoal: "YOU DIDN'T HIT THE TARGET!", timeUp: 'SHIFT OVER!', goalTxt: 'TARGET: ', goalDone: 'TARGET!',
+    earlyEnd: 'YOUR SHIFT ENDED EARLY, BUT YOU HAD ALREADY MADE IT.', noGoal: "YOU DIDN'T HIT THE TARGET!", timeUp: 'SHIFT OVER!', goalTxt: 'TARGET: ', goalDone: 'TARGET!',
     caughtN: 'CAUGHT BY THE BOSS: ', times: ' TIMES', perfect: 'THE BOSS NEVER SAW YOU!', newStars: 'NEW STAR RECORD!',
     boss: 'BOSS', caught: 'BACK TO WORK!', clock: 'TIME',
     instGoal: ['clock', 'SHIFT', 'Get *{n} {u}* before *6 PM*. More = more stars.'],
@@ -1044,22 +1044,24 @@ const MIN_TASK_TIME = 3;
 /* ---------- Modo Jornada: 7 días por personaje ----------
    shift = duración del turno en segundos (de 09:00 a 18:00).
    goal = objetivo de cada día; para Kask son metros.
-   boss = velocidad del jefe (0 = no hay jefe ese día). */
+   boss = velocidad del jefe (0 = no hay jefe ese día).
+   min = tiempo mínimo por tarea: cada tarea hecha quita `cut` segundos a la
+   siguiente, pero nunca baja de aquí (si no, jugar bien te acababa despidiendo). */
 const DAYS = [
-  { shift: 75,  urge: 1.9, task: 30, cut: 0.5, kask: 0.00, boss: 0 },
-  { shift: 85,  urge: 2.3, task: 28, cut: 0.7, kask: 0.05, boss: 30 },
-  { shift: 90,  urge: 2.8, task: 25, cut: 0.9, kask: 0.10, boss: 34 },
-  { shift: 95,  urge: 3.3, task: 23, cut: 1.0, kask: 0.15, boss: 38 },
-  { shift: 100, urge: 3.9, task: 21, cut: 1.1, kask: 0.22, boss: 42 },
-  { shift: 105, urge: 4.6, task: 20, cut: 1.2, kask: 0.30, boss: 46 },
-  { shift: 115, urge: 5.4, task: 19, cut: 1.3, kask: 0.38, boss: 52 }
+  { shift: 75,  urge: 1.9, task: 30, cut: 0.5, min: 14, kask: 0.00, boss: 0 },
+  { shift: 85,  urge: 2.3, task: 28, cut: 0.7, min: 13, kask: 0.05, boss: 30 },
+  { shift: 90,  urge: 2.8, task: 25, cut: 0.9, min: 12, kask: 0.10, boss: 34 },
+  { shift: 95,  urge: 3.3, task: 23, cut: 1.0, min: 11, kask: 0.15, boss: 38 },
+  { shift: 100, urge: 3.9, task: 21, cut: 1.1, min: 10, kask: 0.22, boss: 42 },
+  { shift: 105, urge: 4.6, task: 20, cut: 1.2, min: 9,  kask: 0.30, boss: 46 },
+  { shift: 115, urge: 5.4, task: 19, cut: 1.3, min: 8,  kask: 0.38, boss: 52 }
 ];
 const GOALS = {
   alpes:  [6, 8, 10, 12, 13, 15, 17],
   lentxo: [7, 9, 11, 13, 14, 16, 18],
   mane:   [7, 9, 11, 13, 15, 17, 19],
   jordi:  [6, 8, 10, 11, 13, 14, 16],
-  kask:   [1400, 1900, 2300, 2700, 3100, 3500, 4000]
+  kask:   [1400, 1800, 2100, 2400, 2700, 3000, 3300]
 };
 const STAR_K = [1, 1.3, 1.6];
 /* ---------- Tienda: mejoras permanentes (solo en Jornada) y kit para dejarlo ---------- */
@@ -2973,7 +2975,7 @@ const Game = {
     G.ev = null; G.evType = null; G.evAt = 0; G.evLeft = 0; G.evDone = false;
     if (G.mode === 'story') {
       const d = DAYS[G.day - 1];
-      G.D = { urge: d.urge * (1 - 0.08 * Store.lvl('calm')), task: d.task + 2 * Store.lvl('clock'), cut: d.cut, level: G.day, kask: d.kask, boss: d.boss };
+      G.D = { urge: d.urge * (1 - 0.08 * Store.lvl('calm')), task: d.task + 2 * Store.lvl('clock'), cut: d.cut, min: d.min + Store.lvl('clock') + (G.C.place === 'restaurant' ? 2 : 0), level: G.day, kask: d.kask, boss: d.boss };
       G.goal = GOALS[char][G.day - 1]; G.shift = d.shift;
       G.spd = 1 + 0.08 * Store.lvl('shoes'); G.rel = 1 + 0.2 * Store.lvl('lighter');
       // evento sorpresa a mitad del turno desde el día 3 (no en la carretera)
@@ -3096,12 +3098,14 @@ const Game = {
       if (bodies.length > 12) L.stations.splice(L.stations.indexOf(bodies[0]), 1);
     }
     G.active = -1; G.delay = Math.random() * 1.0 + 1.0;
-    G.maxTask = Math.max(MIN_TASK_TIME, G.maxTask - G.D.cut);
+    G.maxTask = Math.max(G.D.min || MIN_TASK_TIME, G.maxTask - G.D.cut);
     G.progress = 0;
   },
   failGame(reason) {
     if (G.state !== 'play') return;
     G.state = 'dying'; G.fail = reason; G.dieT = 1.7; Tut.end();
+    // en Jornada, si ya habías cumplido el objetivo el día cuenta como superado
+    if (G.mode === 'story' && G.goalHit) G.stars = starsFor(G.score, G.goal);
     if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if ((reason === 'fired' || reason === 'time') && !G.C.chair) G.p.pose = 'sad'; }
     Sound.music.stop(); Sound.engine(0);
     const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 12 : G.L.motoY - 14;
@@ -4649,7 +4653,7 @@ const UI = {
     setTimeout(() => $('btn-retry').focus({ preventScroll: true }), 60);
   },
   showDayEnd() {
-    const id = G.char, win = G.state === 'over' && !G.fail, ov = $('over');
+    const id = G.char, win = G.state === 'over' && (!G.fail || G.goalHit), early = win && !!G.fail, ov = $('over');
     const title = $('over-title'), reason = $('over-reason'), score = $('over-score'), ob = $('over-best');
     const next = $('btn-next'), retry = $('btn-retry');
     retry.textContent = tr('retryDay');
@@ -4683,6 +4687,7 @@ const UI = {
       reason.innerHTML = '<span class="stars big-stars">' + starsHtml(G.stars) + '</span>';
       let line = G.boss ? (G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : tr('perfect')) : '';
       if (G.stars > prev && prev > 0) { line = tr('newStars'); ob.classList.add('new-best'); }
+      if (early && !this.ending) line = tr('earlyEnd');
       if (this.ending) { line = this.ending.txt; if (this.ending.quit) ob.classList.add('new-best'); }
       ob.textContent = line;
       if (G.day < 7) { next.hidden = false; retry.className = 'btn'; }
