@@ -339,6 +339,44 @@ body.no-crt #crt { display: none; }
 .modal-buttons { display: flex; flex-direction: column; gap: 12px; align-items: stretch; width: 100%; max-width: 400px; }
 .modal-buttons .btn-primary { font-size: clamp(11px, 1.7vw, 14px); padding: 6px 18px; }
 
+/* ---------- Opciones ---------- */
+.opt-modal { position: fixed; z-index: 30; }
+.opt-card { width: min(560px, 100%); gap: 10px; }
+.opt-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; }
+.opt-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 4px 8px 4px 14px; font-size: 24px; border-radius: 10px; background: #12012b; border: 2px solid var(--neon-2); color: var(--text-soft); }
+.vol { display: flex; align-items: center; gap: 6px; }
+.vol-b { width: 32px; height: 32px; border-radius: 8px; font-family: var(--pixel); font-size: 14px; color: #fff; background: #2e0854; border: 2px solid var(--neon-2); }
+.vol-bar { display: flex; gap: 3px; }
+.vol-bar i { display: block; width: 9px; height: 22px; border-radius: 2px; background: #2a1245; cursor: pointer; }
+.vol-bar i.on { background: linear-gradient(180deg, #00ff88, #00b8c8); box-shadow: 0 0 6px rgba(0, 255, 136, .5); }
+.vol-bar i.on.hi { background: linear-gradient(180deg, #ffea00, #ff9100); box-shadow: 0 0 6px rgba(255, 234, 0, .5); }
+.opt-sub { margin: 4px 0 0; font-family: var(--pixel); font-weight: 400; font-size: 13px; letter-spacing: .08em; color: var(--neon-soft); }
+.opt-ctrl { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 2px 10px; width: 100%; max-width: 520px; font-size: 18px; line-height: 1.05; text-align: left; color: var(--text-soft); }
+.opt-ctrl .h { font-family: var(--pixel); font-size: 9px; color: var(--cyan); padding-bottom: 3px; }
+.opt-ctrl .k { color: #fff; }
+.opt-reset { color: var(--red) !important; border-color: rgba(255, 0, 85, .5) !important; font-size: 11px !important; min-height: 40px !important; }
+.opt-reset.sure { background: var(--red); color: #fff !important; }
+@media (max-width: 560px) {
+  .opt-ctrl { grid-template-columns: auto 1fr 1fr; font-size: 16px; }
+  .opt-ctrl .c3 { display: none; }
+  .vol-bar i { width: 7px; }
+}
+#options .modal-buttons { flex-direction: row; justify-content: center; flex-wrap: wrap; max-width: 480px; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .opt-card { display: grid; width: min(880px, 100%); grid-template-columns: 1fr 1.15fr; column-gap: 16px; row-gap: 6px; align-items: start; justify-items: center;
+    grid-template-areas: "t t" "l s" "l c" "l b"; padding-top: 10px; padding-bottom: 10px; }
+  .opt-card .modal-title { grid-area: t; font-size: 22px; }
+  .opt-card .opt-list { grid-area: l; gap: 5px; }
+  .opt-card .opt-sub { grid-area: s; margin: 0; }
+  .opt-card .opt-ctrl { grid-area: c; font-size: 15px; grid-template-columns: auto 1fr 1fr; }
+  .opt-card .opt-ctrl .c3 { display: none; }
+  .opt-card .modal-buttons { grid-area: b; align-self: end; }
+  .opt-row, .opt-card .toggle { min-height: 36px; font-size: 20px; }
+  .opt-card .vol-b { width: 28px; height: 28px; }
+  .opt-card .vol-bar i { height: 18px; width: 7px; }
+  .opt-card .modal-buttons .btn-primary, .opt-card .modal-buttons .btn { min-height: 40px; }
+}
+
 /* ---------- Controles táctiles ---------- */
 #touch { display: none; flex: none; position: relative; touch-action: none; }
 #scr-game.touch #touch { display: block; }
@@ -543,11 +581,8 @@ body.no-crt #crt { display: none; }
       <button id="btn-lang" class="icon-btn" aria-label="Idioma / Language" title="Idioma / Language">
         <span class="lf" data-lang="es"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="3" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/><rect x="7" y="8" width="4" height="4" fill="#c60b1e"/></svg></span><span class="lf" data-lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="ukc"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#ukc)"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="2.2"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="6"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.2"/></g></svg></span>
       </button>
-      <button id="btn-music" class="icon-btn" aria-pressed="true" data-i18n-label="music">
-        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M6 2h8v2H8v7H7v1H6v1H3v-1H2v-2h1V9h3V2zm6 2h2v6h-1v1h-1v1H9v-1H8V9h1V8h3V4z"/></svg>
-      </button>
-      <button id="btn-sfx" class="icon-btn" aria-pressed="true" data-i18n-label="sfx">
-        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M2 6h3l4-3h1v10H9l-4-3H2V6zm10 0h1v1h1v2h-1v1h-1V6zm2-2h1v8h-1z"/></svg>
+      <button id="btn-opt" class="icon-btn" data-i18n-label="options">
+        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 0h2v2h1v1h1V2h2v2h-1v1h1v1h2v2h-2v1h-1v1h1v2h-2v-1h-1v1H9v2H7v-2H6v-1H5v1H3v-2h1V9H3V8H1V6h2V5h1V4H3V2h2v1h1V2h1zm0 5v1H6v3h1v1h2V9h1V6H9V5z"/></svg>
       </button>
       <button id="btn-install" class="icon-btn" data-i18n-label="install" hidden>
         <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v7h2v1h-1v1H9v1H7v-1H6V9H5V8h2V1zM2 12h2v1h8v-1h2v3H2v-3z"/></svg>
@@ -640,6 +675,7 @@ body.no-crt #crt { display: none; }
         </div>
         <div class="modal-buttons">
           <button id="btn-resume" class="btn-primary" data-i18n="resume">SEGUIR</button>
+          <button id="btn-opt-p" class="btn" data-i18n="options">OPCIONES</button>
           <button id="btn-restart" class="btn" data-i18n="restart">REINICIAR</button>
           <button id="btn-menu-p" class="btn" data-i18n="menu">MENÚ</button>
         </div>
@@ -671,6 +707,27 @@ body.no-crt #crt { display: none; }
   </div>
 </section>
 
+<!-- OPCIONES (se abre desde el menú o desde la pausa) -->
+<div id="options" class="modal opt-modal" role="dialog" aria-modal="true" aria-labelledby="opt-title">
+  <div class="panel cabinet modal-card opt-card">
+    <h2 class="modal-title" id="opt-title" data-i18n="options">OPCIONES</h2>
+    <div class="opt-list">
+      <div class="opt-row"><span data-i18n="music">MÚSICA</span><div class="vol" data-vol="music"><button class="vol-b" data-d="-1" aria-label="-">−</button><div class="vol-bar"></div><button class="vol-b" data-d="1" aria-label="+">+</button></div></div>
+      <div class="opt-row"><span data-i18n="sfx">EFECTOS</span><div class="vol" data-vol="sfx"><button class="vol-b" data-d="-1" aria-label="-">−</button><div class="vol-bar"></div><button class="vol-b" data-d="1" aria-label="+">+</button></div></div>
+      <button class="toggle" id="opt-crt"><span data-i18n="crt">EFECTO CRT</span><b></b></button>
+      <button class="toggle" id="opt-vib"><span data-i18n="vib">VIBRACIÓN</span><b></b></button>
+      <button class="toggle" id="opt-fs"><span data-i18n="fullscreen">PANTALLA COMPLETA</span><b></b></button>
+      <button class="toggle" id="opt-lang"><span data-i18n="language">IDIOMA</span><b data-i18n="langName">ESPAÑOL</b></button>
+    </div>
+    <h3 class="opt-sub" data-i18n="controls">CONTROLES</h3>
+    <div class="opt-ctrl" id="opt-ctrl"></div>
+    <div class="modal-buttons">
+      <button id="opt-back" class="btn-primary" data-i18n="back">VOLVER</button>
+      <button id="opt-reset" class="btn opt-reset" data-i18n="reset">BORRAR PROGRESO</button>
+    </div>
+  </div>
+</div>
+
 <div id="sr-live" class="sr-only" aria-live="polite"></div>
 
 <script>
@@ -686,6 +743,7 @@ const randi = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const grow = (r, m) => ({ x: r.x - m, y: r.y - m, w: r.w + m * 2, h: r.h + m * 2 });
+function vib(p) { if (Store.data.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { } } }
 const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let NOW = performance.now() / 1000;
 
@@ -705,7 +763,7 @@ const XMAS_COLS = ['#ff1744', '#ffea00', '#00e5ff', '#76ff03', '#ff4fd8'];
 /* ---------- Guardado (si el navegador no deja, el juego sigue sin guardar) ---------- */
 const Store = {
   KEY: 'smokingSimulator.save.v2',
-  data: { lang: 'es', char: 'alpes', diff: 'easy', mode: 'story', day: 1, music: true, sfx: true, crt: true, best: {}, stars: {}, coins: 0, up: {}, inv: {}, cigs: {}, quit: {} },
+  data: { lang: 'es', char: 'alpes', diff: 'easy', mode: 'story', day: 1, music: true, sfx: true, crt: true, musicVol: 7, sfxVol: 8, vib: true, best: {}, stars: {}, coins: 0, up: {}, inv: {}, cigs: {}, quit: {} },
   load() {
     try {
       const raw = localStorage.getItem(this.KEY);
@@ -765,6 +823,12 @@ const DICT = {
     easy: 'FÁCIL', mod: 'MODERADO', ext: 'ADICTO EXTREMO',
     continue: 'CONTINUAR', instTitle: 'INSTRUCCIONES', accept: 'ACEPTAR', back: 'VOLVER',
     tryAgain: 'INTENTARLO DE NUEVO', menu: 'MENÚ', resume: 'SEGUIR', restart: 'REINICIAR', paused: 'PAUSA',
+    options: 'OPCIONES', controls: 'CONTROLES', vib: 'VIBRACIÓN', language: 'IDIOMA', langName: 'ESPAÑOL', on: 'SÍ', off: 'NO',
+    reset: 'BORRAR PROGRESO', resetSure: '¿SEGURO? PULSA OTRA VEZ', resetDone: 'PROGRESO BORRADO',
+    ctrl: [['MOVERSE', 'FLECHAS / WASD', 'JOYSTICK', 'STICK / CRUCETA'], ['ACCIÓN (MANTENER)', 'ESPACIO / E / ENTER', 'BOTÓN DE ACCIÓN', 'A / B / X'],
+      ['MOTO: GIRAR', 'FLECHAS / A · D', 'BOTONES ◀ ▶', 'STICK / CRUCETA'], ['CHICLE · PARCHE', 'Q · F', 'BOTONES DEL HUD', 'LB · RB'],
+      ['PAUSA', 'P / ESC', 'BOTÓN ❚❚', 'START'], ['SILENCIAR MÚSICA', 'M', '—', '—']],
+    ctrlHead: ['', 'TECLADO', 'TÁCTIL', 'MANDO'],
     music: 'MÚSICA', sfx: 'EFECTOS', crt: 'EFECTO CRT', pause: 'Pausa', fullscreen: 'Pantalla completa', install: 'Instalar app', action: 'Acción',
     despedido: '¡TE HAN ECHADO POR LENTO!', estallado: '¡HAS ESTALLADO DE ANSIEDAD!', accidente: '¡HAS TENIDO UN ACCIDENTE DE MOTO!',
     scoreIs: 'LOGRASTE: ', best: 'RÉCORD', newBest: '¡NUEVO RÉCORD!', gameOver: 'GAME OVER',
@@ -841,6 +905,12 @@ const DICT = {
     easy: 'EASY', mod: 'MODERATE', ext: 'EXTREME ADDICT',
     continue: 'CONTINUE', instTitle: 'INSTRUCTIONS', accept: 'ACCEPT', back: 'BACK',
     tryAgain: 'TRY AGAIN', menu: 'MENU', resume: 'RESUME', restart: 'RESTART', paused: 'PAUSED',
+    options: 'OPTIONS', controls: 'CONTROLS', vib: 'VIBRATION', language: 'LANGUAGE', langName: 'ENGLISH', on: 'ON', off: 'OFF',
+    reset: 'DELETE PROGRESS', resetSure: 'SURE? PRESS AGAIN', resetDone: 'PROGRESS DELETED',
+    ctrl: [['MOVE', 'ARROWS / WASD', 'JOYSTICK', 'STICK / D-PAD'], ['ACTION (HOLD)', 'SPACE / E / ENTER', 'ACTION BUTTON', 'A / B / X'],
+      ['BIKE: STEER', 'ARROWS / A · D', '◀ ▶ BUTTONS', 'STICK / D-PAD'], ['GUM · PATCH', 'Q · F', 'HUD BUTTONS', 'LB · RB'],
+      ['PAUSE', 'P / ESC', '❚❚ BUTTON', 'START'], ['MUTE MUSIC', 'M', '—', '—']],
+    ctrlHead: ['', 'KEYBOARD', 'TOUCH', 'GAMEPAD'],
     music: 'MUSIC', sfx: 'SOUND FX', crt: 'CRT EFFECT', pause: 'Pause', fullscreen: 'Fullscreen', install: 'Install app', action: 'Action',
     despedido: 'YOU WERE FIRED FOR BEING SLOW!', estallado: 'YOU EXPLODED FROM ANXIETY!', accidente: 'YOU CRASHED YOUR MOTORCYCLE!',
     scoreIs: 'YOU ACHIEVED: ', best: 'BEST', newBest: 'NEW RECORD!', gameOver: 'GAME OVER',
@@ -998,8 +1068,9 @@ const Sound = (() => {
   function applyVolumes() {
     if (!ac) return;
     const t = ac.currentTime;
-    sfxBus.gain.setTargetAtTime(Store.data.sfx ? 0.9 : 0, t, 0.02);
-    musBus.gain.setTargetAtTime(Store.data.music ? (ducked ? 0.1 : 0.34) : 0, t, 0.05);
+    // volumen 0-10 (por defecto música 7 y efectos 8, que suenan igual que antes)
+    sfxBus.gain.setTargetAtTime(Store.data.sfx ? 0.9 * Store.data.sfxVol / 8 : 0, t, 0.02);
+    musBus.gain.setTargetAtTime(Store.data.music ? (ducked ? 0.1 : 0.34) * Store.data.musicVol / 7 : 0, t, 0.05);
   }
   function unlock() { if (init() && ac.state === 'suspended') ac.resume().catch(() => {}); }
 
@@ -1216,6 +1287,7 @@ const Sound = (() => {
     setMusic(on) { Store.data.music = on; Store.save(); applyVolumes(); },
     setSfx(on) { Store.data.sfx = on; Store.save(); applyVolumes(); },
     duck(on) { ducked = on; applyVolumes(); },
+    volumes() { applyVolumes(); },
     suspend() { engine(0); if (ac && ac.state === 'running') ac.suspend().catch(() => {}); },
     resume() { if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); },
     /** Pulsos desde que empezó la canción (para sincronizar luces) */
@@ -2895,7 +2967,7 @@ const Game = {
       FX.text(tr(reason === 'crash' ? 'crash' : 'boom'), x, y - 30, '#ffea00', 2, { life: 1.6, max: 1.6, vy: -8 });
       if (G.K) { G.K.crashed = reason === 'crash'; }
     }
-    if (navigator.vibrate) { try { navigator.vibrate(reason === 'fired' ? [80, 60, 80] : 260); } catch (e) { } }
+    vib(reason === 'fired' ? [80, 60, 80] : 260)
   },
 
   /* ---------- bucle ---------- */
@@ -3157,7 +3229,7 @@ const Game = {
       Sound.sfx.caught(); FX.kick(4); FX.flash('#ff1744', 0.25);
       FX.text(tr('caught'), b.x, b.y - 38, '#ff1744', 1, { life: 1.3, max: 1.3 });
       FX.text('-' + BOSS_PENALTY + ' SEG'.replace('SEG', Store.data.lang === 'en' ? 'SEC' : 'SEG'), p.x, p.y - 34, '#ff3d6e', 1);
-      if (navigator.vibrate) { try { navigator.vibrate([40, 40, 40]); } catch (e) { } }
+      vib([40, 40, 40])
     }
   },
 
@@ -3747,6 +3819,7 @@ const Input = {
     const gameKeys = new Set([...this.K_LEFT, ...this.K_RIGHT, ...this.K_UP, ...this.K_DOWN, ...this.K_ACT]);
     window.addEventListener('keydown', e => {
       Sound.unlock();
+      if (UI.optOpen) { if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); Sound.sfx.back(); UI.closeOptions(); } return; }
       if (UI.screen === 'game') {
         if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) UI.togglePause(); return; }
         if (e.code === 'KeyM' && !e.repeat) { UI.setMusic(!Store.data.music); return; }
@@ -3791,7 +3864,7 @@ const Input = {
 
     const hold = (id, on, off) => {
       const b = $(id);
-      b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); b.setPointerCapture(e.pointerId); b.classList.add('pressed'); on(); if (navigator.vibrate) { try { navigator.vibrate(8); } catch (x) { } } });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); b.setPointerCapture(e.pointerId); b.classList.add('pressed'); on(); vib(8) });
       const up = () => { b.classList.remove('pressed'); off(); };
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
       b.addEventListener('contextmenu', e => e.preventDefault());
@@ -3825,7 +3898,7 @@ const Input = {
       if (rb && !this.padRB) Game.useItem('patch');
       this.padLB = lb; this.padRB = rb;
       const st = b(9);
-      if (st && !this.padStart && UI.screen === 'game') UI.togglePause();
+      if (st && !this.padStart) { if (UI.optOpen) UI.closeOptions(); else if (UI.screen === 'game') UI.togglePause(); }
       this.padStart = st;
       break;
     }
@@ -3919,8 +3992,9 @@ const UI = {
     $('btn-continue').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.showHowto(); });
     $('btn-back').addEventListener('click', () => { Sound.sfx.back(); this.show('menu'); });
     $('btn-accept').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.startGame(); });
-    $('btn-music').addEventListener('click', () => { Sound.unlock(); this.setMusic(!Store.data.music); });
-    $('btn-sfx').addEventListener('click', () => { Sound.unlock(); this.setSfx(!Store.data.sfx); });
+    $('btn-opt').addEventListener('click', () => { Sound.unlock(); Sound.sfx.click(); this.openOptions(); });
+    $('btn-opt-p').addEventListener('click', () => { Sound.sfx.click(); this.openOptions(); });
+    this.initOptions();
     const fs = $('btn-fs');
     if (!document.fullscreenEnabled) fs.hidden = true;
     fs.addEventListener('click', () => {
@@ -4053,11 +4127,76 @@ const UI = {
   setMusic(on) { Sound.setMusic(on); if (on && this.screen !== 'game') Sound.music.play('menu'); this.syncToggles(); },
   setSfx(on) { Sound.setSfx(on); if (on) Sound.sfx.click(); this.syncToggles(); },
   syncToggles() {
-    $('btn-music').setAttribute('aria-pressed', Store.data.music); $('btn-sfx').setAttribute('aria-pressed', Store.data.sfx);
-    [['tgl-music', Store.data.music], ['tgl-sfx', Store.data.sfx], ['tgl-crt', Store.data.crt]].forEach(([id, v]) => {
-      const b = $(id); b.setAttribute('aria-pressed', v); b.querySelector('b').textContent = v ? (Store.data.lang === 'en' ? 'ON' : 'SÍ') : (Store.data.lang === 'en' ? 'OFF' : 'NO');
+    const fsOn = !!document.fullscreenElement;
+    [['tgl-music', Store.data.music], ['tgl-sfx', Store.data.sfx], ['tgl-crt', Store.data.crt], ['opt-crt', Store.data.crt], ['opt-vib', Store.data.vib], ['opt-fs', fsOn]].forEach(([id, v]) => {
+      const b = $(id); b.setAttribute('aria-pressed', v); b.querySelector('b').textContent = tr(v ? 'on' : 'off');
+    });
+    document.querySelectorAll('#options .vol').forEach(el => {
+      const k = el.dataset.vol, v = Store.data[k] ? Store.data[k + 'Vol'] : 0;
+      el.querySelectorAll('.vol-bar i').forEach((p, i) => { p.classList.toggle('on', i < v); p.classList.toggle('hi', i >= 7); });
     });
     document.body.classList.toggle('no-crt', !Store.data.crt);
+  },
+
+  /* ---------- OPCIONES ---------- */
+  initOptions() {
+    document.querySelectorAll('#options .vol').forEach(el => {
+      const k = el.dataset.vol, bar = el.querySelector('.vol-bar');
+      for (let i = 0; i < 10; i++) { const p = document.createElement('i'); p.addEventListener('click', () => this.setVol(k, i + 1)); bar.appendChild(p); }
+      el.querySelectorAll('.vol-b').forEach(b => b.addEventListener('click', () => this.setVol(k, (Store.data[k] ? Store.data[k + 'Vol'] : 0) + +b.dataset.d)));
+    });
+    $('opt-crt').addEventListener('click', () => { Store.data.crt = !Store.data.crt; Store.save(); this.syncToggles(); Sound.sfx.click(); });
+    $('opt-vib').addEventListener('click', () => { Store.data.vib = !Store.data.vib; Store.save(); this.syncToggles(); Sound.sfx.click(); vib(40); });
+    const fsb = $('opt-fs');
+    if (!document.fullscreenEnabled) fsb.hidden = true;
+    fsb.addEventListener('click', () => {
+      Sound.sfx.click();
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      Promise.resolve(p).catch(() => {}).then(() => this.syncToggles());
+    });
+    document.addEventListener('fullscreenchange', () => this.syncToggles());
+    $('opt-lang').addEventListener('click', () => { Sound.sfx.click(); this.setLang(Store.data.lang === 'es' ? 'en' : 'es'); this.renderControls(); });
+    $('opt-back').addEventListener('click', () => { Sound.sfx.back(); this.closeOptions(); });
+    const rs = $('opt-reset');
+    rs.addEventListener('click', () => {
+      if (!rs.classList.contains('sure')) {
+        rs.classList.add('sure'); rs.textContent = tr('resetSure'); Sound.sfx.warn();
+        clearTimeout(this.resetT); this.resetT = setTimeout(() => { rs.classList.remove('sure'); rs.textContent = tr('reset'); }, 3000);
+        return;
+      }
+      clearTimeout(this.resetT);
+      Object.assign(Store.data, { best: {}, stars: {}, coins: 0, up: {}, inv: {}, cigs: {}, quit: {}, day: 1 });
+      Store.save();
+      rs.classList.remove('sure'); rs.textContent = tr('resetDone'); Sound.sfx.back();
+      setTimeout(() => { rs.textContent = tr('reset'); }, 1800);
+      this.refreshMenu();
+    });
+    $('options').addEventListener('click', e => { if (e.target === $('options')) this.closeOptions(); });
+  },
+  setVol(k, v) {
+    v = clamp(v, 0, 10);
+    Store.data[k + 'Vol'] = v || Store.data[k + 'Vol'];
+    Store.data[k] = v > 0;
+    if (v > 0) Store.data[k + 'Vol'] = v;
+    Store.save(); Sound.volumes();
+    if (k === 'music' && v > 0 && this.screen !== 'game') Sound.music.play('menu');
+    if (k === 'sfx' && v > 0) Sound.sfx.click();
+    this.syncToggles();
+  },
+  renderControls() {
+    const rows = [tr('ctrlHead')].concat(tr('ctrl'));
+    $('opt-ctrl').innerHTML = rows.map((r, i) => r.map((c, j) => '<span class="' + (i === 0 ? 'h' : j === 0 ? 'k' : '') + (j === 3 ? ' c3' : '') + '">' + c + '</span>').join('')).join('');
+  },
+  openOptions() {
+    this.optOpen = true; this.renderControls(); this.syncToggles();
+    $('options').classList.add('show');
+    setTimeout(() => $('opt-back').focus({ preventScroll: true }), 40);
+  },
+  closeOptions() {
+    if (!this.optOpen) return;
+    this.optOpen = false; $('options').classList.remove('show');
+    const back = this.screen === 'game' ? $('btn-resume') : $('btn-opt');
+    if (back) back.focus({ preventScroll: true });
   },
 
   showHowto() {
