@@ -184,7 +184,8 @@ const Game = {
     L.stations.forEach((s, i) => { if (!s.ko) avail.push(i); });
     if (!avail.length) return;
     G.active = pick(avail);
-    G.taskLeft = Math.max(MIN_TASK_TIME, G.maxTask + G.bonus); G.taskMax = G.maxTask; G.bonus = 0; G.progress = 0;
+    // con +5 s de un objeto la barra parte de ese tiempo total (antes se quedaba llena y parecía congelada)
+    G.taskLeft = Math.max(MIN_TASK_TIME, G.maxTask + G.bonus); G.taskMax = Math.max(G.maxTask, G.taskLeft); G.bonus = 0; G.progress = 0;
     const st = L.stations[G.active];
     if (st.kind === 'table') st.orderQty = G.tut || Math.random() < 0.5 ? 1 : 2;
     Sound.sfx.newTask();
@@ -237,7 +238,7 @@ const Game = {
     if (G.state !== 'play') return;
     G.state = 'dying'; G.fail = reason; G.dieT = 1.7; Tut.end();
     // en Jornada, si ya habías cumplido el objetivo el día cuenta como superado
-    if (G.mode === 'story' && G.goalHit && reason !== 'boss') G.stars = starsFor(G.score, G.goal);
+    if (G.mode === 'story' && G.goalHit && reason !== 'boss') G.stars = starsFor(G.score, G.goal, G.day, G.C.moto);
     if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if ((reason === 'fired' || reason === 'time' || reason === 'boss') && !G.C.chair) G.p.pose = 'sad'; }
     Sound.music.stop(); Sound.engine(0);
     const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 12 : G.L.motoY - 14;
@@ -323,7 +324,7 @@ const Game = {
     const fb = this.box();
     if (G.item.active && hit(grow(fb, 3), { x: G.item.x - 7, y: G.item.y - 12, w: 14, h: 13 })) {
       G.item.active = false;
-      if (G.active >= 0) G.taskLeft += 5; else G.bonus += 5;
+      if (G.active >= 0) { G.taskLeft += 5; G.taskMax = Math.max(G.taskMax, G.taskLeft); } else G.bonus += 5;
       Sound.sfx.item(); FX.kick(2);
       FX.ring(G.item.x, G.item.y - 6, 20, '#ffeb3b');
       FX.burst(G.item.x, G.item.y - 6, 12, { kind: 'ember', smin: 20, smax: 70, lmin: 0.3, lmax: 0.6 });
@@ -441,7 +442,7 @@ const Game = {
   },
   clearDay() {
     G.state = 'clear'; G.dieT = 2.2;
-    G.stars = starsFor(G.score, G.goal);
+    G.stars = starsFor(G.score, G.goal, G.day, G.C.moto);
     G.interacting = G.relieving = false; G.viceOn = false;
     if (G.p) { this.poseFor(G.p); G.p.pose = 'up'; G.p.expr = 'happy'; G.p.prop = ''; }
     Sound.music.stop(); Sound.engine(0); Sound.sfx.complete();

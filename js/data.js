@@ -28,7 +28,15 @@ const GOALS = {
   jordi:  [6, 8, 10, 11, 13, 14, 16],
   kask:   [1400, 1800, 2100, 2400, 2700, 3000, 3300]
 };
-const STAR_K = [1, 1.3, 1.6];
+/* Estrellas: 1★ = objetivo, 2★ y 3★ = objetivo × estos multiplicadores (uno por día).
+   Bajan en los días altos porque el turno apenas crece y hay que fumar más: con 1,3 y 1,6
+   fijos, desde el día 5–6 las 3★ (y en el 6–7 hasta las 2★) eran imposibles jugando perfecto.
+   Calculado para que las 3★ pidan ~85 % del máximo posible con las mejoras de la tienda.
+   Kask (metros) mantiene 1,3 / 1,6: su máximo crece con la velocidad y ahí sí se pueden. */
+const STAR_K = [
+  [1.3, 1.6], [1.3, 1.6], [1.3, 1.6], [1.25, 1.5], [1.2, 1.4], [1.15, 1.3], [1.12, 1.25]
+];
+const STAR_K_MOTO = [1.3, 1.6];
 /* ---------- Tienda: mejoras permanentes (solo en Jornada) y kit para dejarlo ---------- */
 const UPGRADES = [
   { id: 'shoes', icon: 'shoe', price: [30, 60, 100] },
@@ -40,7 +48,10 @@ const KIT = [{ id: 'gum', icon: 'gum', price: 15 }, { id: 'patch', icon: 'patch'
 const KIT_MAX = 5;
 const QUIT_LIMIT = 15;   // menos de esto en toda la semana = lo has dejado
 const CIG_SECONDS = 3;   // segundos fumando/bebiendo que cuentan como 1 cigarro/cerveza
-function starsFor(score, goal) { let n = 0; STAR_K.forEach(k => { if (score >= Math.ceil(goal * k)) n++; }); return n; }
+function starsFor(score, goal, day, moto) {
+  const ks = [1].concat(moto ? STAR_K_MOTO : STAR_K[clamp(day | 0, 1, 7) - 1]);
+  let n = 0; ks.forEach(k => { if (score >= Math.ceil(goal * k)) n++; }); return n;
+}
 function starSvg(on) {
   return '<svg viewBox="0 0 10 10" class="' + (on ? 'on' : 'off') + '" aria-hidden="true" shape-rendering="crispEdges"><path fill="' + (on ? '#ffea00' : '#3b1d5e') + '" d="M4 0h2v3h4v2H8v1h1v4H8V9H6V8H4v1H2v1H1V6h1V5H0V3h4z"/></svg>';
 }
