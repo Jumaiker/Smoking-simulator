@@ -4,10 +4,30 @@
    que subas) y, si no hay conexión, se usa la copia guardada.
    Si cambias iconos u otros archivos y quieres forzar la actualización,
    sube el número de VERSION. */
-const VERSION = 'smoking-sim-v5';
+const VERSION = 'smoking-sim-v6';
+// Código del juego (index.html + css/ + js/): siempre se pide primero a internet,
+// para que nunca se mezclen archivos de versiones distintas.
+const CODE = [
+  './css/style.css',
+  './js/core.js',
+  './js/i18n.js',
+  './js/data.js',
+  './js/audio.js',
+  './js/pixel.js',
+  './js/characters.js',
+  './js/objects.js',
+  './js/levels.js',
+  './js/fx.js',
+  './js/game.js',
+  './js/render.js',
+  './js/input.js',
+  './js/ui.js',
+  './js/main.js'
+];
 const CORE = [
   './',
   './index.html',
+  ...CODE,
   './manifest.json',
   './favicon.ico',
   './favicon-16.png',
@@ -80,6 +100,21 @@ self.addEventListener('fetch', event => {
       if (hit) return hit;
       try { const res = await fetch(req); if (res.ok || res.type === 'opaque') cache.put(req.url, res.clone()); return res; }
       catch (e) { return Response.error(); }
+    })());
+    return;
+  }
+
+  // Código del juego (.js / .css): primero internet (máx. 4 s), si no, la copia guardada
+  if (url.origin === self.location.origin && /\.(js|css)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const res = await Promise.race([fetch(req, { cache: 'no-cache' }), timeout(4000)]);
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      } catch (e) {
+        return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+      }
     })());
     return;
   }
