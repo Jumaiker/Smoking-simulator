@@ -353,6 +353,14 @@ body.no-crt #crt { display: none; }
 .ts-foot { font-size: 18px; color: var(--text-soft); opacity: .6; }
 @media (max-height: 540px) and (orientation: landscape) { .ts { gap: 8px; } .ts-title { font-size: clamp(28px, 7vh, 52px); } #ts-chars { width: clamp(240px, 38vw, 420px); } }
 
+/* ---------- Jefe ---------- */
+.howto-list li.danger .badge { background: #ff1744; box-shadow: 0 0 10px #ff1744; }
+.howto-list li.danger .txt { color: #ffd1dc; }
+.howto-list li.danger .txt .hl { color: #ff4d6d; text-shadow: 0 0 6px rgba(255, 23, 68, .6); }
+.day-btn { position: relative; }
+.day-btn.has-boss:not(:disabled)::after { content: "!"; position: absolute; top: -6px; right: -5px; width: 15px; height: 15px; border-radius: 50%; font-family: var(--pixel); font-size: 8px; line-height: 15px; text-align: center; color: #fff; background: #ff1744; box-shadow: 0 0 8px #ff1744; }
+#countdown .boss-warn { color: #ff4d6d; text-shadow: 0 0 10px #ff1744, 2px 2px 0 #000; margin-top: 6px; }
+
 /* ---------- Tutorial ---------- */
 #tut {
   position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 5; width: min(560px, max(280px, calc(100% - 2 * var(--gutter, 0px) - 8px)));
@@ -862,10 +870,11 @@ const DICT = {
     modeStory: 'JORNADA', modeArcade: 'ARCADE', chooseDay: 'ELIGE DÍA', day: 'DÍA', dayN: 'DÍA ',
     nextDay: 'SIGUIENTE DÍA', retryDay: 'REPETIR DÍA', dayClear: '¡JORNADA SUPERADA!', weekClear: '¡SEMANA SUPERADA!',
     earlyEnd: 'EL TURNO ACABÓ ANTES, PERO YA HABÍAS CUMPLIDO.', noGoal: '¡NO LLEGASTE AL OBJETIVO!', timeUp: '¡FIN DEL TURNO!', goalTxt: 'OBJETIVO: ', goalDone: '¡OBJETIVO!',
-    caughtN: 'PILLADO POR EL JEFE: ', times: ' VECES', perfect: '¡NI TE HA VISTO!', newStars: '¡NUEVO RÉCORD DE ESTRELLAS!',
+    caughtN: 'PILLADO POR EL JEFE: ', times: ' VECES', perfect: '¡EL JEFE NI TE HA VISTO!', newStars: '¡NUEVO RÉCORD DE ESTRELLAS!',
     boss: 'JEFE', caught: '¡A TRABAJAR!', clock: 'HORA',
     instGoal: ['clock', 'TURNO', 'Consigue *{n} {u}* antes de las *18:00*. Más = más estrellas.'],
-    instBoss: ['boss', 'JEFE', 'El *jefe* patrulla. Si te ve *fumando* o *parado* con una tarea pendiente, te quita *5 segundos*. ¡Que no te pille!'],
+    instBoss: ['boss', 'JEFE', 'El *JEFE* patrulla y, si te oye escaquearte, *va a por ti*. Si te ve *fumando* o *parado* con una tarea pendiente, *TE DESPIDE*. Fuma donde no te vea: las *paredes* le tapan la vista.'],
+    bossFired: '¡EL JEFE TE HA PILLADO! ESTÁS DESPEDIDO.', youreFired: '¡DESPEDIDO!', bossTip: 'CONSEJO: SI VES SU "?", DEJA DE FUMAR Y PONTE A TRABAJAR.', bossWarn: '¡CUIDADO CON EL JEFE: SI TE PILLA, TE DESPIDE!',
     instRoad: ['clock', 'TURNO', 'Recorre *{n} metros* antes de las *18:00*. Más = más estrellas.'],
     easy: 'FÁCIL', mod: 'MODERADO', ext: 'ADICTO EXTREMO',
     continue: 'CONTINUAR', instTitle: 'INSTRUCCIONES', accept: 'ACEPTAR', back: 'VOLVER',
@@ -959,7 +968,8 @@ const DICT = {
     caughtN: 'CAUGHT BY THE BOSS: ', times: ' TIMES', perfect: 'THE BOSS NEVER SAW YOU!', newStars: 'NEW STAR RECORD!',
     boss: 'BOSS', caught: 'BACK TO WORK!', clock: 'TIME',
     instGoal: ['clock', 'SHIFT', 'Get *{n} {u}* before *6 PM*. More = more stars.'],
-    instBoss: ['boss', 'BOSS', 'The *boss* patrols. If he sees you *smoking* or *standing idle* with a task pending, you lose *5 seconds*. Don\'t get caught!'],
+    instBoss: ['boss', 'BOSS', 'The *BOSS* patrols and, if he hears you slacking, *comes after you*. If he sees you *smoking* or *standing idle* with a task pending, *YOU\'RE FIRED*. Smoke where he can\'t see you: *walls* block his view.'],
+    bossFired: 'THE BOSS CAUGHT YOU! YOU\'RE FIRED.', youreFired: 'FIRED!', bossTip: 'TIP: WHEN YOU SEE HIS "?", STOP SMOKING AND GET BACK TO WORK.', bossWarn: 'WATCH OUT FOR THE BOSS: IF HE CATCHES YOU, YOU\'RE FIRED!',
     instRoad: ['clock', 'SHIFT', 'Ride *{n} metres* before *6 PM*. More = more stars.'],
     easy: 'EASY', mod: 'MODERATE', ext: 'EXTREME ADDICT',
     continue: 'CONTINUE', instTitle: 'INSTRUCTIONS', accept: 'ACCEPT', back: 'BACK',
@@ -2964,7 +2974,6 @@ const Tut = {
 };
 
 const BOSS_LOOK = { id: 'boss', skin: '#f2c19c', hair: '#9ca3af', style: 'bald', shirt: '#f8fafc', vest: '#1f2937', scarf: '#dc2626', pants: '#1f2937', shoes: '#0f172a', mustache: '#6b7280', glasses: '#111827' };
-const BOSS_PENALTY = 5;
 
 const Game = {
   start(char, diff, orient, mode, day) {
@@ -3105,11 +3114,11 @@ const Game = {
     if (G.state !== 'play') return;
     G.state = 'dying'; G.fail = reason; G.dieT = 1.7; Tut.end();
     // en Jornada, si ya habías cumplido el objetivo el día cuenta como superado
-    if (G.mode === 'story' && G.goalHit) G.stars = starsFor(G.score, G.goal);
-    if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if ((reason === 'fired' || reason === 'time') && !G.C.chair) G.p.pose = 'sad'; }
+    if (G.mode === 'story' && G.goalHit && reason !== 'boss') G.stars = starsFor(G.score, G.goal);
+    if (G.p) { G.interacting = G.relieving = false; this.poseFor(G.p); if ((reason === 'fired' || reason === 'time' || reason === 'boss') && !G.C.chair) G.p.pose = 'sad'; }
     Sound.music.stop(); Sound.engine(0);
     const x = G.p ? G.p.x : G.K.x, y = G.p ? G.p.y - 12 : G.L.motoY - 14;
-    if (reason === 'fired' || reason === 'time') {
+    if (reason === 'fired' || reason === 'time' || reason === 'boss') {
       Sound.sfx.fired();
       FX.text(tr(reason === 'time' ? 'timeUp' : 'fired'), x, y - 26, '#ff1744', reason === 'time' ? 1 : 2, { life: 1.7, max: 1.7, vy: -6 });
       FX.kick(4);
@@ -3122,7 +3131,7 @@ const Game = {
       FX.text(tr(reason === 'crash' ? 'crash' : 'boom'), x, y - 30, '#ffea00', 2, { life: 1.6, max: 1.6, vy: -8 });
       if (G.K) { G.K.crashed = reason === 'crash'; }
     }
-    vib(reason === 'fired' ? [80, 60, 80] : 260)
+    vib(reason === 'fired' || reason === 'boss' ? [80, 60, 80] : 260)
   },
 
   /* ---------- bucle ---------- */
@@ -3317,25 +3326,67 @@ const Game = {
     FX.text(tr('timeUp'), x, y, '#ffea00', 2, { life: 2, max: 2, vy: -6 });
     FX.ring(x, y + 20, 40, '#00ff88');
   },
+  /* ---------- JEFE ----------
+     Camina por una rejilla con búsqueda de caminos (no se atasca), patrulla
+     cerca de ti y, si te oye escaquearte, va a por ti. Si te VE fumando o
+     parado con una tarea pendiente, se llena su barra y te despide. */
   bossFree(x, y) {
     const L = G.L, b = { x: x - 6, y: y - 6, w: 12, h: 6 };
-    for (const s of L.solids()) if (hit(b, grow(s, 4))) return false;
-    if (L.zone && hit(b, grow(L.zone, 8))) return false;
+    for (const s of L.solids()) if (hit(b, grow(s, 3))) return false;
+    if (L.zone && hit(b, grow(L.zone, 6))) return false;
     return x > 10 && x < L.indoor.x + L.indoor.w - 10 && y > L.floorTop + 10 && y < L.indoor.y + L.indoor.h - 6;
   },
-  bossTarget() {
-    const A = G.L.spawn;
-    for (let n = 0; n < 60; n++) {
-      const x = Math.round(rand(A.x0, A.x1)), y = Math.round(rand(A.y0 + 8, A.y1));
-      if (this.bossFree(x, y)) return { x, y };
+  bossGrid() {
+    const L = G.L, c = 6, cols = Math.ceil(L.W / c), rows = Math.ceil(L.H / c), walk = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) walk[x + y * cols] = this.bossFree(x * c, y * c) ? 1 : 0;
+    return { c, cols, rows, walk };
+  },
+  // camino (lista de puntos) desde el jefe hasta la casilla libre más cercana a (tx, ty)
+  bossPath(tx, ty) {
+    const b = G.boss, gr = b.grid, { c, cols, rows, walk } = gr;
+    const cell = (x, y) => clamp(Math.round(x / c), 0, cols - 1) + clamp(Math.round(y / c), 0, rows - 1) * cols;
+    let start = cell(b.x, b.y);
+    if (!walk[start]) { // si está justo en el borde, parte de la casilla libre de al lado
+      let best = -1, bd = 1e9;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const k = start + dx + dy * cols; if (k >= 0 && k < walk.length && walk[k] && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = k; }
+      }
+      if (best < 0) return null; start = best;
     }
-    return { x: G.boss ? G.boss.x : G.L.start.x, y: G.boss ? G.boss.y : G.L.start.y };
+    const prev = new Int32Array(walk.length).fill(-2), q = [start]; prev[start] = -1;
+    let goal = start, gd = 1e9;
+    for (let qi = 0; qi < q.length; qi++) {
+      const k = q[qi], x = k % cols, y = (k / cols) | 0;
+      const d = Math.hypot(x * c - tx, y * c - ty);
+      if (d < gd) { gd = d; goal = k; if (d < c) break; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const nk = nx + ny * cols; if (prev[nk] !== -2 || !walk[nk]) continue;
+        if (dx && dy && (!walk[x + dx + y * cols] || !walk[x + (y + dy) * cols])) continue;
+        prev[nk] = k; q.push(nk);
+      }
+    }
+    const path = []; for (let k = goal; k >= 0; k = prev[k]) path.push({ x: (k % cols) * c, y: ((k / cols) | 0) * c });
+    path.reverse(); path.shift();
+    return path;
+  },
+  // ¿hay una pared entre el jefe y tú? (las mesas no tapan, las paredes sí)
+  bossSees(bx, by, px, py) {
+    const walls = G.L.walls.filter(w => !w.deco);
+    for (let k = 1; k < 12; k++) {
+      const x = bx + (px - bx) * k / 12, y = by + (py - by) * k / 12;
+      for (const w of walls) if (x > w.x && x < w.x + w.w && y > w.y && y < w.y + w.h) return false;
+    }
+    return true;
   },
   spawnBoss() {
-    const L = G.L;
-    const st = L.orient === 'land' ? { x: 300, y: 150 } : { x: 150, y: 255 };
-    G.boss = { x: st.x, y: st.y, dir: 'left', frame: 0, walkT: 0, moving: false, wait: 1.5, look: 0, alert: 0, cool: 0, stuck: 0, seen: false, t: { x: st.x, y: st.y } };
-    G.boss.t = this.bossTarget();
+    const L = G.L, land = L.orient === 'land';
+    // empieza en el lado contrario a la puerta
+    const st = land ? { x: 40, y: Math.round(L.H * 0.55) } : { x: Math.round(L.W / 2), y: L.floorTop + 34 };
+    G.boss = { x: st.x, y: st.y, dir: land ? 'left' : 'up', frame: 0, walkT: 0, moving: false, wait: 2, look: 0, alert: 0, suspect: 0, seen: false, path: null, replan: 0, chase: false };
+    G.boss.grid = this.bossGrid();
+    const free = this.bossPath(st.x, st.y);
+    if (free === null) { G.boss.x = L.start.x; G.boss.y = L.start.y - 40; }
   },
   bossAnim(dt) {
     const b = G.boss;
@@ -3344,49 +3395,73 @@ const Game = {
   bossFacing(b) {
     return b.dir === 'left' ? [-1, 0] : b.dir === 'right' ? [1, 0] : b.dir === 'up' ? [0, -1] : [0, 1];
   },
-  updateBoss(dt) {
-    const b = G.boss, p = G.p, sp = G.D.boss * (G.ev === 'inspect' ? 1.7 : 1);
-    if (b.cool > 0) b.cool -= dt;
-    // --- movimiento: va de un punto a otro y se para a mirar ---
-    if (b.wait > 0) {
-      b.wait -= dt; b.moving = false; b.frame = 0;
-      b.look -= dt;
-      if (b.look <= 0) { b.look = rand(0.6, 1.2); b.dir = pick(['left', 'right', 'down', 'up', 'left', 'right']); }
-      if (b.wait <= 0) b.t = this.bossTarget();
-    } else {
-      const dx = b.t.x - b.x, dy = b.t.y - b.y, d = Math.hypot(dx, dy);
-      if (d < 3) { b.wait = rand(1.2, 2.8); b.look = 0; }
-      else {
-        const vx = dx / d * sp * dt, vy = dy / d * sp * dt;
-        const ox = b.x, oy = b.y;
-        b.x += vx; if (!this.bossFree(b.x, b.y)) b.x = ox;
-        b.y += vy; if (!this.bossFree(b.x, b.y)) b.y = oy;
-        if (b.x === ox && b.y === oy) { b.stuck += dt; if (b.stuck > 0.5) { b.stuck = 0; b.t = this.bossTarget(); } }
-        else b.stuck = 0;
-        b.moving = true;
-        b.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-        b.walkT += dt * 7; b.frame = Math.floor(b.walkT) % 4;
-      }
+  bossPatrolPoint() {
+    const A = G.L.spawn, p = G.p;
+    for (let n = 0; n < 40; n++) {
+      // la mitad de las veces se acerca a donde estás tú
+      const near = Math.random() < 0.55;
+      const x = near ? p.x + rand(-110, 110) : rand(A.x0, A.x1), y = near ? p.y + rand(-80, 80) : rand(A.y0 + 8, A.y1);
+      if (this.bossFree(x, y)) return { x, y };
     }
-    // --- ¿te está viendo escaquearte? ---
+    return { x: rand(A.x0, A.x1), y: rand(A.y0 + 8, A.y1) };
+  },
+  updateBoss(dt) {
+    const b = G.boss, p = G.p, insp = G.ev === 'inspect';
+    // la rejilla se rehace de vez en cuando (en la discoteca la gente cae K.O.)
+    b.gridT = (b.gridT || 0) - dt;
+    if (b.gridT <= 0) { b.gridT = 1.5; b.grid = this.bossGrid(); }
+    // ¿te estás escaqueando?
     if (G.active >= 0 && !G.interacting && !p.moving && !G.relieving) G.idleT += dt; else G.idleT = 0;
     const slacking = G.relieving || (G.active >= 0 && G.idleT > 1.2);
     const ex = p.x - b.x, ey = (p.y - 10) - (b.y - 10), dist = Math.hypot(ex, ey);
     const [fx, fy] = this.bossFacing(b);
     const facing = dist > 0 ? (ex * fx + ey * fy) / dist : 1;
-    const range = (G.relieving ? 95 : 70) * (G.ev === 'inspect' ? 1.25 : 1);
-    b.seen = slacking && b.cool <= 0 && dist < range && (facing > 0.35 || dist < 22);
-    if (b.seen) b.alert += dt * (dist < 40 ? 2.4 : 1.6);
-    else b.alert = Math.max(0, b.alert - dt * 0.8);
-    if (b.alert >= 1) {
-      b.alert = 0; b.cool = 3.5; G.caught++; G.idleT = 0;
-      if (G.active >= 0) G.taskLeft = Math.max(0.5, G.taskLeft - BOSS_PENALTY); else G.bonus -= BOSS_PENALTY;
+    const range = (G.relieving ? 100 : 78) * (insp ? 1.25 : 1);
+    const los = this.bossSees(b.x, b.y - 8, p.x, p.y - 8);
+    b.seen = slacking && los && dist < range && (facing > 0.3 || dist < 24);
+    // te oye escaquearte cerca → va a por ti un rato
+    if (slacking && dist < (insp ? 190 : 150)) b.suspect = 2.5; else b.suspect = Math.max(0, b.suspect - dt);
+    const sp = G.D.boss * (insp ? 1.6 : 1) * (b.suspect > 0 ? 1.35 : 1);
+    if (b.seen) {
+      // se queda mirándote y se llena la barra
+      b.moving = false; b.frame = 0;
       b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
-      b.wait = 1.6; b.look = 1.6; b.moving = false;
-      Sound.sfx.caught(); FX.kick(4); FX.flash('#ff1744', 0.25);
-      FX.text(tr('caught'), b.x, b.y - 38, '#ff1744', 1, { life: 1.3, max: 1.3 });
-      FX.text('-' + BOSS_PENALTY + ' SEG'.replace('SEG', Store.data.lang === 'en' ? 'SEC' : 'SEG'), p.x, p.y - 34, '#ff3d6e', 1);
-      vib([40, 40, 40])
+      b.alert += dt * (dist < 40 ? 1.4 : 1.1);
+      if (b.alertSfx == null || b.alert - b.alertSfx > 0.25) { b.alertSfx = b.alert; Sound.sfx.warn(); }
+    } else {
+      b.alert = Math.max(0, b.alert - dt * 0.9); b.alertSfx = null;
+      b.replan -= dt; b.moving = false;
+      const chase = b.suspect > 0;
+      if (chase && (b.replan <= 0 || !b.path || !b.path.length || !b.chase)) { b.path = this.bossPath(p.x, p.y); b.replan = 0.4; b.wait = 0; }
+      b.chase = chase;
+      if (!chase && (!b.path || !b.path.length)) {
+        if (b.wait > 0) {
+          b.wait -= dt; b.moving = false; b.frame = 0; b.look -= dt;
+          if (b.look <= 0) { b.look = rand(0.5, 1.1); b.dir = pick(['left', 'right', 'down', 'up']); }
+        } else { const t = this.bossPatrolPoint(); b.path = this.bossPath(t.x, t.y); b.wait = rand(0.8, 1.8); }
+      }
+      if (b.path && b.path.length) {
+        let step = sp * dt;
+        while (step > 0 && b.path.length) {
+          const w = b.path[0], dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
+          if (d <= step) { b.x = w.x; b.y = w.y; b.path.shift(); step -= d; }
+          else { b.x += dx / d * step; b.y += dy / d * step; step = 0; b.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
+        }
+        b.moving = true; b.walkT += dt * 7 * (sp / 40); b.frame = Math.floor(b.walkT) % 4;
+        // al acercarse cuando va a por ti, mira hacia ti
+        if (chase && dist < 70) b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
+      } else if (chase) {
+        // no puede acercarse más (estás fuera): se queda quieto mirando hacia ti
+        b.frame = 0; b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
+      }
+      if (!b.moving) b.frame = 0;
+    }
+    if (b.alert >= 1) {
+      b.alert = 1; G.caught++;
+      b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
+      Sound.sfx.caught(); FX.flash('#ff1744', 0.35);
+      FX.text(tr('youreFired'), b.x, b.y - 40, '#ff1744', 1, { life: 1.7, max: 1.7 });
+      this.failGame('boss');
     }
   },
 
@@ -3626,9 +3701,9 @@ const Render = {
   bossCone(g, t) {
     const b = G.boss;
     if (!b || G.state !== 'play') return;
-    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = 62, spread = 0.5;
-    const ox = b.x, oy = b.y - 6;
-    const hot = b.seen || b.cool > 0;
+    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = (G.relieving ? 100 : 78) * (G.ev === 'inspect' ? 1.25 : 1), spread = 1.2;
+    const ox = b.x, oy = b.y - 8;
+    const hot = b.alert > 0.02;
     g.fillStyle = hot ? 'rgba(255,23,68,0.16)' : 'rgba(255,234,0,0.07)';
     g.beginPath(); g.moveTo(ox, oy);
     for (let k = -4; k <= 4; k++) { const aa = a + spread * k / 4; g.lineTo(ox + Math.cos(aa) * len, oy + Math.sin(aa) * len); }
@@ -3637,21 +3712,23 @@ const Render = {
   boss(g, t) {
     const b = G.boss;
     oval(g, b.x, b.y, 5, 2, 'rgba(0,0,0,0.38)');
-    const angry = b.cool > 0 || G.state === 'dying';
+    const angry = b.alert > 0.02 || G.fail === 'boss';
     const happy = G.state === 'clear';
-    drawChar(g, BOSS_LOOK, { dir: b.dir, frame: b.frame, pose: angry && b.cool > 2 ? 'up' : 'idle', expr: happy ? 'happy' : angry ? 'angry' : 'normal' }, b.x, b.y);
+    drawChar(g, BOSS_LOOK, { dir: b.dir, frame: b.frame, pose: G.fail === 'boss' ? 'up' : 'idle', expr: happy ? 'happy' : angry ? 'angry' : 'normal' }, b.x, b.y);
   },
   bossUI(g, t) {
     const b = G.boss;
-    if (G.state !== 'play') return;
+    if (G.state !== 'play' && G.state !== 'dying') return;
     const top = b.y - 38, bob = Math.round(Math.sin(t * 8) * 1.5);
-    if (b.cool > 0) {
-      disc(g, b.x, top + bob, 6, OUTLINE); disc(g, b.x, top + bob, 5, '#ff1744');
-      ptext(g, '!', b.x, top - 3 + bob, '#ffffff', 1, 'center');
-    } else if (b.alert > 0.05) {
-      const w = 22;
-      R(g, b.x - w / 2, top + 4, w, 4, OUTLINE); R(g, b.x - w / 2 + 1, top + 5, Math.round((w - 2) * clamp(b.alert, 0, 1)), 2, b.alert > 0.6 ? '#ff1744' : '#ffea00');
-      if (Math.floor(t * 6) % 2 === 0) ptextOutlined(g, '?', b.x, top - 6, '#ffea00', 1, 'center');
+    if (b.alert > 0.02 || G.fail === 'boss') {
+      // te está viendo: barra roja que se llena; al llenarse, despedido
+      const w = 26, k = G.fail === 'boss' ? 1 : clamp(b.alert, 0, 1);
+      disc(g, b.x, top - 2 + bob, 6, OUTLINE); disc(g, b.x, top - 2 + bob, 5, '#ff1744');
+      ptext(g, '!', b.x, top - 5 + bob, '#ffffff', 1, 'center');
+      R(g, b.x - w / 2, top + 6, w, 5, OUTLINE); R(g, b.x - w / 2 + 1, top + 7, Math.round((w - 2) * k), 3, k > 0.5 ? '#ff1744' : '#ff9100');
+    } else if (b.suspect > 0) {
+      // te ha oído: viene a por ti
+      if (Math.floor(t * 5) % 2 === 0) ptextOutlined(g, '?', b.x, top - 4 + bob, '#ffea00', 1, 'center');
     }
   },
   clockUI(g, x, y, align) {
@@ -4274,6 +4351,7 @@ const UI = {
     document.querySelectorAll('.day-btn').forEach(b => {
       const d = +b.dataset.day, open = Store.unlocked(c, d);
       b.disabled = !open;
+      b.classList.toggle('has-boss', !!DAYS[d - 1].boss && !CHARS[c].moto);
       b.setAttribute('aria-checked', d === Store.data.day);
       b.querySelector('.dl').textContent = open ? tr('dayN') : '';
       b.querySelector('.dd').textContent = open ? d : '🔒';
@@ -4421,6 +4499,7 @@ const UI = {
     }
     for (const [ico, badge, txt] of rows) {
       const li = document.createElement('li');
+      if (ico === 'boss') li.className = 'danger';
       const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv.setAttribute('aria-hidden', 'true');
       cv.getContext('2d').drawImage(icon(ico), 0, 0);
       const b = document.createElement('span'); b.className = 'badge'; b.textContent = badge;
@@ -4539,6 +4618,7 @@ const UI = {
           const sub = document.createElement('div'); sub.className = 'sub';
           sub.textContent = tr('dayN') + G.day + ' · ' + tr('goalTxt') + G.goal + ' ' + tr(G.char + '_score');
           box.appendChild(sub);
+          if (G.boss) { const w = document.createElement('div'); w.className = 'sub boss-warn'; w.textContent = tr('bossWarn'); box.appendChild(w); }
         }
         if (step < 3) Sound.sfx.count();
         else { Sound.sfx.go(); if (G.state === 'countdown') G.state = 'play'; Sound.music.play(TRACK[G.L.place]); }
@@ -4642,7 +4722,7 @@ const UI = {
     const isNew = G.score > best && G.score > 0;
     if (isNew) Store.setBest(id, d, G.score);
     $('over-title').textContent = tr('gameOver');
-    $('over-reason').textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : 'despedido');
+    $('over-reason').textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : G.fail === 'boss' ? 'bossFired' : 'despedido');
     $('over-score').textContent = tr('scoreIs') + G.score + ' ' + tr(id + '_score');
     const ob = $('over-best');
     ob.classList.toggle('new-best', isNew);
@@ -4653,7 +4733,7 @@ const UI = {
     setTimeout(() => $('btn-retry').focus({ preventScroll: true }), 60);
   },
   showDayEnd() {
-    const id = G.char, win = G.state === 'over' && (!G.fail || G.goalHit), early = win && !!G.fail, ov = $('over');
+    const id = G.char, win = G.state === 'over' && (!G.fail || (G.goalHit && G.fail !== 'boss')), early = win && !!G.fail, ov = $('over');
     const title = $('over-title'), reason = $('over-reason'), score = $('over-score'), ob = $('over-best');
     const next = $('btn-next'), retry = $('btn-retry');
     retry.textContent = tr('retryDay');
@@ -4685,7 +4765,7 @@ const UI = {
       ov.classList.add('win');
       title.textContent = tr(G.day === 7 ? 'weekClear' : 'dayClear');
       reason.innerHTML = '<span class="stars big-stars">' + starsHtml(G.stars) + '</span>';
-      let line = G.boss ? (G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : tr('perfect')) : '';
+      let line = G.boss ? tr('perfect') : '';
       if (G.stars > prev && prev > 0) { line = tr('newStars'); ob.classList.add('new-best'); }
       if (early && !this.ending) line = tr('earlyEnd');
       if (this.ending) { line = this.ending.txt; if (this.ending.quit) ob.classList.add('new-best'); }
@@ -4694,8 +4774,8 @@ const UI = {
       setTimeout(() => Sound.sfx.record(), 300);
     } else {
       title.textContent = tr('gameOver');
-      reason.textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : G.fail === 'time' ? 'noGoal' : 'despedido');
-      ob.textContent = G.boss && G.caught ? tr('caughtN') + G.caught + (G.caught === 1 ? '' : tr('times')) : '';
+      reason.textContent = tr(G.fail === 'boom' ? 'estallado' : G.fail === 'crash' ? 'accidente' : G.fail === 'time' ? 'noGoal' : G.fail === 'boss' ? 'bossFired' : 'despedido');
+      ob.textContent = G.fail === 'boss' ? tr('bossTip') : '';
     }
     ov.classList.add('show');
     $('sr-live').textContent = title.textContent + ' ' + score.textContent;
