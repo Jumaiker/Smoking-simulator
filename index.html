@@ -1086,12 +1086,12 @@ const MIN_TASK_TIME = 3;
    siguiente, pero nunca baja de aquí (si no, jugar bien te acababa despidiendo). */
 const DAYS = [
   { shift: 75,  urge: 1.9, task: 30, cut: 0.5, min: 14, kask: 0.00, boss: 0 },
-  { shift: 85,  urge: 2.3, task: 28, cut: 0.7, min: 13, kask: 0.05, boss: 30 },
-  { shift: 90,  urge: 2.8, task: 25, cut: 0.9, min: 12, kask: 0.10, boss: 34 },
-  { shift: 95,  urge: 3.3, task: 23, cut: 1.0, min: 11, kask: 0.15, boss: 38 },
-  { shift: 100, urge: 3.9, task: 21, cut: 1.1, min: 10, kask: 0.22, boss: 42 },
-  { shift: 105, urge: 4.6, task: 20, cut: 1.2, min: 9,  kask: 0.30, boss: 46 },
-  { shift: 115, urge: 5.4, task: 19, cut: 1.3, min: 8,  kask: 0.38, boss: 52 }
+  { shift: 85,  urge: 2.3, task: 28, cut: 0.7, min: 13, kask: 0.05, boss: 22 },
+  { shift: 90,  urge: 2.8, task: 25, cut: 0.9, min: 12, kask: 0.10, boss: 25 },
+  { shift: 95,  urge: 3.3, task: 23, cut: 1.0, min: 11, kask: 0.15, boss: 28 },
+  { shift: 100, urge: 3.9, task: 21, cut: 1.1, min: 10, kask: 0.22, boss: 31 },
+  { shift: 105, urge: 4.6, task: 20, cut: 1.2, min: 9,  kask: 0.30, boss: 34 },
+  { shift: 115, urge: 5.4, task: 19, cut: 1.3, min: 8,  kask: 0.38, boss: 38 }
 ];
 const GOALS = {
   alpes:  [6, 8, 10, 12, 13, 15, 17],
@@ -3461,7 +3461,7 @@ const Game = {
     const A = G.L.spawn, p = G.p;
     for (let n = 0; n < 40; n++) {
       // la mitad de las veces se acerca a donde estás tú
-      const near = Math.random() < 0.55;
+      const near = Math.random() < 0.3;
       const x = near ? p.x + rand(-110, 110) : rand(A.x0, A.x1), y = near ? p.y + rand(-80, 80) : rand(A.y0 + 8, A.y1);
       if (this.bossFree(x, y)) return { x, y };
     }
@@ -3478,29 +3478,29 @@ const Game = {
     const ex = p.x - b.x, ey = (p.y - 10) - (b.y - 10), dist = Math.hypot(ex, ey);
     const [fx, fy] = this.bossFacing(b);
     const facing = dist > 0 ? (ex * fx + ey * fy) / dist : 1;
-    const range = (G.relieving ? 100 : 78) * (insp ? 1.25 : 1) * G.mapK;
+    const range = (G.relieving ? 72 : 56) * (insp ? 1.2 : 1) * G.mapK;
     const los = this.bossSees(b.x, b.y - 8, p.x, p.y - 8);
-    b.seen = slacking && los && dist < range && (facing > 0.3 || dist < 24);
+    b.seen = slacking && los && dist < range && (facing > 0.55 || dist < 18);
     // te oye escaquearte cerca → va a por ti un rato
-    if (slacking && dist < (insp ? 190 : 150) * G.mapK) b.suspect = 2.5; else b.suspect = Math.max(0, b.suspect - dt);
-    const sp = G.D.boss * G.mapK * (insp ? 1.6 : 1) * (b.suspect > 0 ? 1.35 : 1);
+    if (slacking && dist < (insp ? 120 : 90) * G.mapK) b.suspect = 1.5; else b.suspect = Math.max(0, b.suspect - dt);
+    const sp = G.D.boss * G.mapK * (insp ? 1.4 : 1);
     if (b.seen) {
       // se queda mirándote y se llena la barra
       b.moving = false; b.frame = 0;
       b.dir = Math.abs(ex) > Math.abs(ey) ? (ex < 0 ? 'left' : 'right') : (ey < 0 ? 'up' : 'down');
-      b.alert += dt * (dist < 40 ? 1.4 : 1.1);
+      b.alert += dt * (dist < 30 ? 1.0 : 0.75);
       if (b.alertSfx == null || b.alert - b.alertSfx > 0.25) { b.alertSfx = b.alert; Sound.sfx.warn(); }
     } else {
       b.alert = Math.max(0, b.alert - dt * 0.9); b.alertSfx = null;
       b.replan -= dt; b.moving = false;
       const chase = b.suspect > 0;
-      if (chase && (b.replan <= 0 || !b.path || !b.path.length || !b.chase)) { b.path = this.bossPath(p.x, p.y); b.replan = 0.4; b.wait = 0; }
+      if (chase && (b.replan <= 0 || !b.path || !b.path.length || !b.chase)) { b.path = this.bossPath(p.x, p.y); b.replan = 1.1; b.wait = 0; }
       b.chase = chase;
       if (!chase && (!b.path || !b.path.length)) {
         if (b.wait > 0) {
           b.wait -= dt; b.moving = false; b.frame = 0; b.look -= dt;
           if (b.look <= 0) { b.look = rand(0.5, 1.1); b.dir = pick(['left', 'right', 'down', 'up']); }
-        } else { const t = this.bossPatrolPoint(); b.path = this.bossPath(t.x, t.y); b.wait = rand(0.8, 1.8); }
+        } else { const t = this.bossPatrolPoint(); b.path = this.bossPath(t.x, t.y); b.wait = rand(1.4, 2.6); }
       }
       if (b.path && b.path.length) {
         let step = sp * dt;
@@ -3763,7 +3763,7 @@ const Render = {
   bossCone(g, t) {
     const b = G.boss;
     if (!b || G.state !== 'play') return;
-    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = (G.relieving ? 100 : 78) * (G.ev === 'inspect' ? 1.25 : 1) * G.mapK, spread = 1.2;
+    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = (G.relieving ? 72 : 56) * (G.ev === 'inspect' ? 1.2 : 1) * G.mapK, spread = 0.98;
     const ox = b.x, oy = b.y - 8;
     const hot = b.alert > 0.02;
     g.fillStyle = hot ? 'rgba(255,23,68,0.16)' : 'rgba(255,234,0,0.07)';
