@@ -297,14 +297,12 @@ body.playing #bg { opacity: .35; }
   .hud-ico { width: 26px; height: 26px; }
 }
 
-#stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-#frame {
-  position: relative; line-height: 0; border: 3px solid var(--accent); border-radius: 10px;
-  box-shadow: 0 0 0 3px #05000c, 0 0 30px rgba(216, 0, 255, .35), 0 0 60px rgba(0, 0, 0, .7);
-}
-#game { display: block; background: #000; border-radius: 7px; }
+#scr-game { background: #05000c; }
+#stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #05000c; }
+#frame { position: relative; line-height: 0; }
+#game { display: block; background: #000; }
 #crt {
-  position: absolute; inset: 0; pointer-events: none; border-radius: 7px;
+  position: absolute; inset: 0; pointer-events: none;
   background:
     repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) calc(var(--px) * .6), rgba(0, 0, 0, .16) calc(var(--px) * .6), rgba(0, 0, 0, .16) var(--px)),
     radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .42) 100%);
@@ -420,50 +418,77 @@ body.no-crt #crt { display: none; }
   .opt-card .modal-buttons .btn-primary, .opt-card .modal-buttons .btn { min-height: 40px; }
 }
 
-/* ---------- Controles táctiles ---------- */
+/* ---------- Controles táctiles: estilo consola Game Boy ---------- */
+:root { --gb: #cfcac1; --gb-hi: #e7e3dc; --gb-lo: #a9a398; --gb-ink: #2a2830; --gb-a: #9b2350; }
 #touch { display: none; flex: none; position: relative; touch-action: none; }
 #scr-game.touch #touch { display: block; }
-#scr-game.touch.portrait #touch { height: clamp(150px, 26vh, 230px); }
-#scr-game.touch.landscape #touch { position: absolute; left: 0; right: 0; bottom: 0; top: 58px; pointer-events: none; }
-#stick-zone { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; pointer-events: auto; touch-action: none; }
-#scr-game.touch.landscape #stick-zone { width: var(--gutter); }
-#stick-base {
-  position: absolute; left: var(--sx, 34%); top: var(--sy, 52%); width: 124px; height: 124px; margin: -62px 0 0 -62px;
-  border-radius: 50%; border: 3px solid rgba(240, 171, 252, .75);
-  background: radial-gradient(circle, rgba(216, 0, 255, .18), rgba(16, 0, 43, .65) 70%);
-  box-shadow: 0 0 20px rgba(216, 0, 255, .35), inset 0 0 14px rgba(0, 240, 255, .25);
+#scr-game.touch.portrait #touch {
+  height: clamp(150px, 26vh, 230px);
+  background: linear-gradient(180deg, var(--gb-hi), var(--gb) 18%, #c6c1b7);
+  border-top: 3px solid var(--gb-lo); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55);
 }
+#scr-game.touch.landscape #touch { position: absolute; left: 0; right: 0; bottom: 0; top: 58px; pointer-events: none; }
+/* en horizontal: dos paneles de plástico a los lados */
+#scr-game.touch.landscape #touch::before, #scr-game.touch.landscape #touch::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: var(--gutter); background: linear-gradient(180deg, var(--gb-hi), var(--gb) 20%, #c6c1b7);
+}
+#scr-game.touch.landscape #touch::before { left: 0; border-right: 3px solid var(--gb-lo); }
+#scr-game.touch.landscape #touch::after { right: 0; border-left: 3px solid var(--gb-lo); }
+.gb-brand { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 1; pointer-events: none; white-space: nowrap;
+  font-family: var(--pixel); font-size: 9px; letter-spacing: .12em; color: #8c8679; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); font-style: italic; }
+.gb-brand b { color: var(--gb-a); font-weight: 400; }
+.gb-grille { position: absolute; left: 50%; bottom: 14px; display: flex; gap: 5px; transform: translateX(-50%) rotate(-28deg); pointer-events: none; z-index: 1; }
+.gb-grille i { display: block; width: 5px; height: 28px; border-radius: 3px; background: #9e988c; box-shadow: inset 0 2px 2px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .6); }
+#scr-game.touch.landscape .gb-brand { left: auto; right: calc(var(--gutter) / 2); transform: translateX(50%); top: 14px; font-size: 8px; z-index: 2; }
+#scr-game.touch.landscape .gb-grille { left: auto; right: calc(var(--gutter) / 2 - 30px); bottom: 14px; z-index: 2; transform: rotate(-28deg); }
+#scr-game.touch.landscape .gb-grille i { height: 26px; }
+#stick-zone { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; pointer-events: auto; touch-action: none; z-index: 2; }
+#scr-game.touch.landscape #stick-zone { width: var(--gutter); }
+/* cruceta: hueco redondo + cruz negra; el punto se mueve con el dedo */
+#stick-base {
+  position: absolute; left: var(--sx, 34%); top: var(--sy, 54%); width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, .14) 55%, rgba(0, 0, 0, 0) 71%);
+}
+#stick-base::before, #stick-base::after {
+  content: ""; position: absolute; left: 50%; top: 50%; background: var(--gb-ink); border-radius: 6px;
+  box-shadow: 0 4px 0 #111015, inset 0 2px 0 rgba(255, 255, 255, .14);
+}
+#stick-base::before { width: 112px; height: 38px; margin: -19px 0 0 -56px; }
+#stick-base::after { width: 38px; height: 112px; margin: -56px 0 0 -19px; }
 #scr-game.touch.landscape #stick-base { left: var(--sx, 50%); }
-#stick-zone:not(.on) #stick-base { opacity: .6; }
 #stick-knob {
-  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #f0abfc 35%, #9d4edd 78%);
-  border: 3px solid #fff; box-shadow: 0 0 14px var(--neon), 0 5px 0 #3a0060;
+  position: absolute; left: 50%; top: 50%; z-index: 1; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4b4852, #1b1a20 70%); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .6), 0 0 0 2px #3a3842;
   transform: translate(var(--kx, 0px), var(--ky, 0px));
 }
+#stick-zone.on #stick-knob { background: radial-gradient(circle at 40% 35%, #ff6aa2, var(--gb-a) 70%); box-shadow: 0 0 10px rgba(155, 35, 80, .7); }
+/* botón A */
 #act-btn {
-  position: absolute; right: max(16px, 6vw); top: 50%; width: 116px; height: 116px; margin-top: -58px;
+  position: absolute; z-index: 2; right: max(18px, 7vw); top: 54%; width: 108px; height: 108px; margin-top: -54px;
   border-radius: 50%; pointer-events: auto; touch-action: none; color: #fff;
-  font-family: var(--pixel); font-size: 12px; line-height: 1.35; text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
-  background: radial-gradient(circle at 35% 35%, #ff6b35, #b81d00);
-  border: 3.5px solid #fff; box-shadow: 0 8px 0 #5c0f00, 0 12px 22px rgba(255, 87, 34, .5), inset 0 4px 6px rgba(255, 255, 255, .5);
+  font-family: var(--pixel); font-size: 11px; line-height: 1.35; text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, .45);
+  background: radial-gradient(circle at 38% 32%, #d0477f, var(--gb-a) 62%, #6e1638);
+  border: 0; box-shadow: 0 7px 0 #4d0f27, 0 10px 14px rgba(0, 0, 0, .3), inset 0 3px 4px rgba(255, 255, 255, .35);
 }
-#scr-game.touch.landscape #act-btn { right: max(10px, calc((var(--gutter) - 116px) / 2)); }
-#act-btn.ready { border-color: var(--yellow); box-shadow: 0 8px 0 #5c0f00, 0 0 34px rgba(255, 234, 0, .95), inset 0 4px 6px rgba(255, 255, 255, .5); }
-#act-btn.pressed { transform: translateY(5px); box-shadow: 0 3px 0 #5c0f00, 0 0 26px rgba(255, 140, 60, .9); }
+#act-btn::after { content: "A"; position: absolute; right: -8px; bottom: -12px; font-size: 13px; color: #6d6a75; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+#scr-game.touch.landscape #act-btn { right: max(10px, calc((var(--gutter) - 108px) / 2)); }
+#act-btn.ready { box-shadow: 0 7px 0 #4d0f27, 0 0 0 4px #ffea00, 0 0 26px rgba(255, 234, 0, .8), inset 0 3px 4px rgba(255, 255, 255, .35); }
+#act-btn.pressed { transform: translateY(5px); box-shadow: 0 2px 0 #4d0f27, inset 0 3px 6px rgba(0, 0, 0, .35); }
+/* moto: las dos mitades de una cruceta */
 .steer {
-  display: none; position: absolute; top: 50%; width: 112px; height: 112px; margin-top: -56px; pointer-events: auto; touch-action: none;
-  border-radius: 22px; color: #fff; background: radial-gradient(circle at 35% 30%, #4a0e78, #180233);
-  border: 3px solid var(--neon); box-shadow: 0 7px 0 #0a0017, 0 0 18px rgba(216, 0, 255, .45);
+  display: none; position: absolute; z-index: 2; top: 54%; width: 104px; height: 88px; margin-top: -44px; pointer-events: auto; touch-action: none;
+  border-radius: 10px; color: #8d8a96; background: var(--gb-ink); border: 0;
+  box-shadow: 0 6px 0 #111015, inset 0 2px 0 rgba(255, 255, 255, .14);
 }
-.steer svg { width: 52px; height: 52px; display: block; margin: auto; }
-.steer.pressed { transform: translateY(5px); background: var(--neon-2); box-shadow: 0 2px 0 #0a0017, 0 0 24px var(--neon); }
+.steer svg { width: 44px; height: 44px; display: block; margin: auto; }
+.steer.pressed { transform: translateY(4px); color: #fff; box-shadow: 0 2px 0 #111015; }
 #steer-l { left: max(16px, 6vw); }
 #steer-r { right: max(16px, 6vw); }
-#scr-game.touch.landscape #steer-l { left: max(10px, calc((var(--gutter) - 112px) / 2)); }
-#scr-game.touch.landscape #steer-r { right: max(10px, calc((var(--gutter) - 112px) / 2)); }
+#scr-game.touch.landscape #steer-l { left: max(10px, calc((var(--gutter) - 104px) / 2)); }
+#scr-game.touch.landscape #steer-r { right: max(10px, calc((var(--gutter) - 104px) / 2)); }
 #scr-game.moto .steer { display: block; }
 #scr-game.moto #stick-zone, #scr-game.moto #act-btn { display: none; }
+#scr-game.moto .gb-grille { display: none; }
 
 @media (max-height: 780px) and (min-width: 761px) {
   .panel { gap: 9px; }
@@ -755,6 +780,8 @@ body.no-crt #crt { display: none; }
   </div>
 
   <div id="touch">
+    <div class="gb-brand" aria-hidden="true">SMOKING <b>SIM</b></div>
+    <div class="gb-grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
     <button id="act-btn" data-i18n-label="action"><span id="act-label">ACCIÓN</span></button>
     <button id="steer-l" class="steer" aria-label="◀"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M10 2h2v12h-2v-1H9v-1H8v-1H7v-1H6V9H5V7h1V6h1V5h1V4h1V3h1z"/></svg></button>
@@ -873,7 +900,7 @@ const DICT = {
     caughtN: 'PILLADO POR EL JEFE: ', times: ' VECES', perfect: '¡EL JEFE NI TE HA VISTO!', newStars: '¡NUEVO RÉCORD DE ESTRELLAS!',
     boss: 'JEFE', caught: '¡A TRABAJAR!', clock: 'HORA',
     instGoal: ['clock', 'TURNO', 'Consigue *{n} {u}* antes de las *18:00*. Más = más estrellas.'],
-    instBoss: ['boss', 'JEFE', 'El *JEFE* patrulla y, si te oye escaquearte, *va a por ti*. Si te ve *fumando* o *parado* con una tarea pendiente, *TE DESPIDE*. Fuma donde no te vea: las *paredes* le tapan la vista.'],
+    instBoss: ['boss', 'JEFE', 'Si el *JEFE* te ve *fumando* o *parado* con una tarea pendiente, *TE DESPIDE*. Las *paredes* le tapan la vista.'],
     bossFired: '¡EL JEFE TE HA PILLADO! ESTÁS DESPEDIDO.', youreFired: '¡DESPEDIDO!', bossTip: 'CONSEJO: SI VES SU "?", DEJA DE FUMAR Y PONTE A TRABAJAR.', bossWarn: '¡CUIDADO CON EL JEFE: SI TE PILLA, TE DESPIDE!',
     instRoad: ['clock', 'TURNO', 'Recorre *{n} metros* antes de las *18:00*. Más = más estrellas.'],
     easy: 'FÁCIL', mod: 'MODERADO', ext: 'ADICTO EXTREMO',
@@ -968,7 +995,7 @@ const DICT = {
     caughtN: 'CAUGHT BY THE BOSS: ', times: ' TIMES', perfect: 'THE BOSS NEVER SAW YOU!', newStars: 'NEW STAR RECORD!',
     boss: 'BOSS', caught: 'BACK TO WORK!', clock: 'TIME',
     instGoal: ['clock', 'SHIFT', 'Get *{n} {u}* before *6 PM*. More = more stars.'],
-    instBoss: ['boss', 'BOSS', 'The *BOSS* patrols and, if he hears you slacking, *comes after you*. If he sees you *smoking* or *standing idle* with a task pending, *YOU\'RE FIRED*. Smoke where he can\'t see you: *walls* block his view.'],
+    instBoss: ['boss', 'BOSS', 'If the *BOSS* sees you *smoking* or *standing idle* with a task pending, *YOU\'RE FIRED*. *Walls* block his view.'],
     bossFired: 'THE BOSS CAUGHT YOU! YOU\'RE FIRED.', youreFired: 'FIRED!', bossTip: 'TIP: WHEN YOU SEE HIS "?", STOP SMOKING AND GET BACK TO WORK.', bossWarn: 'WATCH OUT FOR THE BOSS: IF HE CATCHES YOU, YOU\'RE FIRED!',
     instRoad: ['clock', 'SHIFT', 'Ride *{n} metres* before *6 PM*. More = more stars.'],
     easy: 'EASY', mod: 'MODERATE', ext: 'EXTREME ADDICT',
@@ -2563,7 +2590,8 @@ function floor(g, place, x0, y0, x1, y1) {
 }
 
 /* ---------- Exterior: parque o calle ---------- */
-function outdoor(g, kind, z, orient) {
+function outdoor(g, kind, z, orient, door) {
+  const dc = door ? (orient === 'land' ? door.y + door.h / 2 : door.x + door.w / 2) : 150;
   if (kind === 'street') {
     R(g, z.x, z.y, z.w, z.h, '#1e293b'); speckle(g, z.x, z.y, z.w, z.h, ['#273449', '#141c2b', '#334155'], z.w * z.h / 7, 21);
     if (orient === 'land') {
@@ -2586,34 +2614,52 @@ function outdoor(g, kind, z, orient) {
     if (r() > 0.985) P(g, x, y, pick(['#facc15', '#f43f5e', '#c4b5fd', '#ffffff']));
   }
   const stone = (x, y, w, h) => { R(g, x, y, w, h, '#64748b'); R(g, x, y, w, 1, '#94a3b8'); R(g, x, y + h - 1, w, 1, '#475569'); };
-  if (orient === 'land') { for (let x = z.x; x < z.x + 40; x += 9) { stone(x, 142 + ((x / 9) & 1) * 2, 7, 6); stone(x + 2, 152 - ((x / 9) & 1) * 2, 6, 5); } }
-  else { for (let y = z.y; y < z.y + 36; y += 9) { stone(140 + ((y / 9) & 1) * 2, y, 7, 6); stone(152 - ((y / 9) & 1) * 2, y + 2, 6, 5); } }
+  if (orient === 'land') { for (let x = z.x; x < z.x + 40; x += 9) { const o = (((x - z.x) / 9) & 1) * 2; stone(x, dc - 8 + o, 7, 6); stone(x + 2, dc + 2 - o, 6, 5); } }
+  else { for (let y = z.y; y < z.y + 36; y += 9) { const o = (((y - z.y) / 9) & 1) * 2; stone(dc - 10 + o, y, 7, 6); stone(dc + 2 - o, y + 2, 6, 5); } }
 }
 
 /* ---------- Constructor ---------- */
-function buildLevel(charId, orient) {
+/* El mapa se adapta a la pantalla: W x H es como mínimo el tamaño base
+   (horizontal 400x300 · vertical 300x350) y todo se reparte en proporción. */
+const BASE = { land: { W: 400, H: 300 }, port: { W: 300, H: 350 } };
+function buildLevel(charId, orient, W, H) {
   const C = CHARS[charId];
-  if (C.moto) return buildRoad(orient);
-  const land = orient === 'land';
-  const W = land ? 400 : 300, H = land ? 300 : 350;
+  const land = orient === 'land', B = land ? BASE.land : BASE.port;
+  W = Math.max(B.W, Math.round(W || B.W)); H = Math.max(B.H, Math.round(H || B.H));
+  if (C.moto) return buildRoad(orient, W, H);
+  let indoor, zone, walls, door, start;
+  if (land) {
+    const IW = 320 + Math.round((W - 400) * 0.72), dy = Math.round(H / 2 - 25);
+    indoor = { x: 0, y: 0, w: IW, h: H };
+    zone = { x: IW + 5, y: 0, w: W - IW - 5, h: H };
+    walls = [{ x: IW, y: 0, w: 5, h: dy }, { x: IW, y: dy + 50, w: 5, h: H - dy - 50 }];
+    door = { x: IW, y: dy, w: 5, h: 50 };
+    start = { x: Math.round(IW * 0.47), y: H - 38 };
+  } else {
+    const IH = 275 + Math.round((H - 350) * 0.72), dx = Math.round(W / 2 - 40);
+    indoor = { x: 0, y: 0, w: W, h: IH };
+    zone = { x: 0, y: IH + 5, w: W, h: H - IH - 5 };
+    walls = [{ x: 0, y: IH, w: dx, h: 5 }, { x: dx + 80, y: IH, w: W - dx - 80, h: 5 }];
+    door = { x: dx, y: IH, w: 80, h: 5 };
+    start = { x: Math.round(W / 2 - 10), y: IH - 23 };
+  }
   const L = {
     char: charId, place: C.place, orient, W, H, props: [], stations: [], kitchen: null, booth: null,
-    zone: land ? { x: 325, y: 0, w: 75, h: 300 } : { x: 0, y: 280, w: 300, h: 70 },
-    walls: land ? [{ x: 320, y: 0, w: 5, h: 125 }, { x: 320, y: 175, w: 5, h: 125 }] : [{ x: 0, y: 275, w: 110, h: 5 }, { x: 190, y: 275, w: 110, h: 5 }],
-    door: land ? { x: 320, y: 125, w: 5, h: 50 } : { x: 110, y: 275, w: 80, h: 5 },
-    start: land ? { x: 150, y: 262 } : { x: 140, y: 252 },
-    lamps: [], fireflies: []
+    zone, walls, door, start, lamps: [], fireflies: []
   };
-  const indoor = land ? { x: 0, y: 0, w: 320, h: 300 } : { x: 0, y: 0, w: 300, h: 275 };
   L.indoor = indoor;
   L.floorTop = WALL_H + 2;
+  // escalas respecto al mapa base (para repartir puestos y decoración)
+  const IW = indoor.w, IH = indoor.h;
+  const kx = land ? IW / 320 : W / 300, eH = land ? H - 300 : IH - 275;
 
   /* --- puestos --- */
   if (C.place === 'factory' || C.place === 'gym') {
     const gym = ['bench', 'treadmill', 'squat', 'dumbbells', 'pullup', 'legpress', 'bag', 'rowing', 'bike'];
     for (let i = 0; i < 9; i++) {
       const col = i % 3, row = Math.floor(i / 3);
-      const st = land ? { x: 25 + col * 95, y: 42 + row * 77, w: 50, h: 30 } : { x: 20 + col * 100, y: 42 + row * 76, w: 45, h: 27 };
+      const st = land ? { x: Math.round(25 * kx + col * 95 * kx), y: Math.round(42 + row * (77 + eH * 0.3)), w: 50, h: 30 }
+        : { x: Math.round(20 * kx + col * 100 * kx), y: Math.round(42 + row * (76 + eH * 0.3)), w: 45, h: 27 };
       st.kind = C.place === 'gym' ? 'machine' : 'desk';
       st.type = C.place === 'gym' ? gym[i] : 'desk';
       st.anim = 0;
@@ -2622,7 +2668,8 @@ function buildLevel(charId, orient) {
   } else if (C.place === 'restaurant') {
     for (let i = 0; i < 6; i++) {
       const col = i % 3, row = Math.floor(i / 3);
-      const st = land ? { x: 35 + Math.round(col * 92.5), y: 80 + row * 100, w: 50, h: 37 } : { x: 25 + col * 95, y: 80 + row * 96, w: 45, h: 33 };
+      const st = land ? { x: Math.round(35 * kx + col * 92.5 * kx), y: Math.round(80 + eH * 0.15 + row * (100 + eH * 0.35)), w: 50, h: 37 }
+        : { x: Math.round(25 * kx + col * 95 * kx), y: Math.round(80 + eH * 0.1 + row * (96 + eH * 0.3)), w: 45, h: 33 };
       st.kind = 'table'; st.orderQty = 1; st.happy = 0;
       st.diners = [randomLook(), randomLook()];
       st.solid = { x: st.x, y: st.y - 8, w: st.w, h: st.h + 8 };
@@ -2630,11 +2677,12 @@ function buildLevel(charId, orient) {
     }
     L.kitchen = land ? { x: 14, y: 22, w: 100, h: 30 } : { x: 10, y: 22, w: 90, h: 28 };
   } else if (C.place === 'club') {
-    L.booth = land ? { x: 165, y: 18, w: 70, h: 22 } : { x: 115, y: 18, w: 70, h: 22 };
-    L.dance = land ? { x: 80, y: 70, w: 160, h: 140 } : { x: 50, y: 70, w: 200, h: 160 };
+    L.booth = { x: Math.round(IW / 2 - 35), y: 18, w: 70, h: 22 };
+    L.dance = land ? { x: Math.round(IW * 0.25), y: 70, w: Math.round(IW * 0.5), h: Math.round(140 + eH * 0.6) }
+      : { x: Math.round(W / 6), y: 70, w: Math.round(W * 2 / 3), h: Math.round(160 + eH * 0.6) };
     L.dj = randomLook({ style: 'cap', cap: '#111827', shirt: '#111827', phones: true });
   }
-  L.spawn = land ? { x0: 20, x1: 290, y0: 50, y1: 262 } : { x0: 18, x1: 280, y0: 50, y1: 252 };
+  L.spawn = land ? { x0: 20, x1: IW - 30, y0: 50, y1: H - 38 } : { x0: 18, x1: W - 20, y0: 50, y1: IH - 23 };
 
   /* --- obstáculos --- */
   L.solids = () => {
@@ -2660,7 +2708,7 @@ function buildLevel(charId, orient) {
     for (const st of L.stations) { R(g, st.x - 3, st.y + st.h + 1, st.w + 6, 1, '#0b0f19'); }
   }
   for (const st of L.stations) { if (st.kind !== 'person') { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(st.x + 3, st.y + st.h - 1, st.w, 3); } }
-  outdoor(g, C.zone, L.zone, orient);
+  outdoor(g, C.zone, L.zone, orient, L.door);
   if (XMAS) snowGround(g, L.zone.x, L.zone.y, L.zone.w, L.zone.h, 13, C.zone === 'street' ? 110 : 65);
   // pared exterior y puerta
   for (const w of L.walls) {
@@ -2686,46 +2734,51 @@ function buildLevel(charId, orient) {
   const add = (spr, x, y, extra) => L.props.push(Object.assign({ spr, x: Math.round(x), y: Math.round(y) }, extra || {}));
   if (XMAS) {
     // árbol de Navidad en una esquina libre del local (no se puede atravesar)
-    const tx = land ? 20 : 280, ty = land ? 294 : 270;
+    const tx = land ? 20 : W - 20, ty = land ? H - 6 : IH - 5;
     add(DECOR.xmasTree(), tx, ty, { xmasTree: true });
     L.walls.push({ x: tx - 14, y: ty - 14, w: 28, h: 14, deco: true });
   }
   const z = L.zone;
+  // posición dentro de la zona exterior a partir de las coordenadas del mapa base
+  const zx = x => land ? z.x + (x - 325) * z.w / 75 : x * W / 300;
+  const zy = y => land ? y * H / 300 : z.y + (y - 280) * z.h / 70;
+  const lamp = (x, y) => L.lamps.push({ x: Math.round(zx(x)), y: Math.round(zy(y)) });
   if (C.zone === 'park') {
     if (land) {
-      add(DECOR.tree(), 370, 32); add(DECOR.tree(), 372, 262); add(DECOR.tree(), 392, 150);
-      add(DECOR.benchV(), 337, 66); add(DECOR.benchV(), 337, 255);
-      add(DECOR.trash(), 375, 112); add(DECOR.lamp(), 362, 96); add(DECOR.lamp(), 362, 216);
-      add(DECOR.flowers(), 352, 80); add(DECOR.flowers(), 352, 196); add(DECOR.bush(), 390, 100); add(DECOR.bush(), 388, 205);
-      L.lamps.push({ x: 362, y: 64 }, { x: 362, y: 184 });
-      if (charId === 'jordi') { add(DECOR.benchH(), 360, 140); }
+      add(DECOR.tree(), zx(370), zy(32)); add(DECOR.tree(), zx(372), zy(262)); add(DECOR.tree(), zx(392), zy(150));
+      add(DECOR.benchV(), zx(337), zy(66)); add(DECOR.benchV(), zx(337), zy(255));
+      add(DECOR.trash(), zx(375), zy(112)); add(DECOR.lamp(), zx(362), zy(96)); add(DECOR.lamp(), zx(362), zy(216));
+      add(DECOR.flowers(), zx(352), zy(80)); add(DECOR.flowers(), zx(352), zy(196)); add(DECOR.bush(), zx(390), zy(100)); add(DECOR.bush(), zx(388), zy(205));
+      L.lamps.push({ x: Math.round(zx(362)), y: Math.round(zy(96)) - 32 }, { x: Math.round(zx(362)), y: Math.round(zy(216)) - 32 });
+      if (z.w > 110) { add(DECOR.tree(), zx(392), zy(50)); add(DECOR.bush(), zx(380), zy(285)); add(DECOR.flowers(), zx(395), zy(230)); }
+      if (charId === 'jordi') { add(DECOR.benchH(), zx(360), zy(140)); }
     } else {
-      add(DECOR.tree(), 22, 340); add(DECOR.tree(), 278, 342);
-      add(DECOR.benchH(), 50, 302); add(DECOR.benchH(), 220, 302);
-      add(DECOR.lamp(), 104, 318); add(DECOR.lamp(), 196, 318); add(DECOR.trash(), 250, 330);
-      add(DECOR.flowers(), 90, 330); add(DECOR.flowers(), 205, 330); add(DECOR.bush(), 60, 344);
-      L.lamps.push({ x: 104, y: 286 }, { x: 196, y: 286 });
+      add(DECOR.tree(), zx(22), zy(340)); add(DECOR.tree(), zx(278), zy(342));
+      add(DECOR.benchH(), zx(50), zy(302)); add(DECOR.benchH(), zx(220), zy(302));
+      add(DECOR.lamp(), zx(104), zy(318)); add(DECOR.lamp(), zx(196), zy(318)); add(DECOR.trash(), zx(250), zy(330));
+      add(DECOR.flowers(), zx(90), zy(330)); add(DECOR.flowers(), zx(205), zy(330)); add(DECOR.bush(), zx(60), zy(344));
+      L.lamps.push({ x: Math.round(zx(104)), y: Math.round(zy(318)) - 32 }, { x: Math.round(zx(196)), y: Math.round(zy(318)) - 32 });
+      if (z.h > 100) { add(DECOR.tree(), zx(150), zy(348)); add(DECOR.bush(), zx(240), zy(348)); }
     }
-    for (let i = 0; i < 6; i++) L.fireflies.push({ x: z.x + Math.random() * z.w, y: z.y + Math.random() * z.h, p: Math.random() * 10 });
+    for (let i = 0; i < 6 + Math.round(z.w * z.h / 6000); i++) L.fireflies.push({ x: z.x + Math.random() * z.w, y: z.y + Math.random() * z.h, p: Math.random() * 10 });
   } else {
     if (land) {
-      add(DECOR.benchV(), 335, 70); add(DECOR.benchV(), 335, 250); add(DECOR.trash(), 345, 112); add(DECOR.hydrant(), 344, 196);
-      add(DECOR.streetlight(), 351, 94); add(DECOR.streetlight(), 351, 230);
-      L.lamps.push({ x: 362, y: 58 }, { x: 362, y: 194 });
+      add(DECOR.benchV(), zx(335), zy(70)); add(DECOR.benchV(), zx(335), zy(250)); add(DECOR.trash(), zx(345), zy(112)); add(DECOR.hydrant(), zx(344), zy(196));
+      add(DECOR.streetlight(), zx(351), zy(94)); add(DECOR.streetlight(), zx(351), zy(230));
+      L.lamps.push({ x: Math.round(zx(351)) + 11, y: Math.round(zy(94)) - 36 }, { x: Math.round(zx(351)) + 11, y: Math.round(zy(230)) - 36 });
     } else {
-      add(DECOR.benchH(), 26, 296); add(DECOR.benchH(), 244, 296); add(DECOR.trash(), 70, 300); add(DECOR.hydrant(), 220, 300);
-      add(DECOR.streetlight(), 96, 306); add(DECOR.streetlight(), 196, 306);
-      L.lamps.push({ x: 107, y: 270 }, { x: 207, y: 270 });
+      add(DECOR.benchH(), zx(26), zy(296)); add(DECOR.benchH(), zx(244), zy(296)); add(DECOR.trash(), zx(70), zy(300)); add(DECOR.hydrant(), zx(220), zy(300));
+      add(DECOR.streetlight(), zx(96), zy(306)); add(DECOR.streetlight(), zx(196), zy(306));
+      L.lamps.push({ x: Math.round(zx(96)) + 11, y: Math.round(zy(306)) - 36 }, { x: Math.round(zx(196)) + 11, y: Math.round(zy(306)) - 36 });
     }
   }
   if (C.place === 'factory') {
-    const rx = land ? 300 : 280;
-    add(DECOR.rack(), 2, 34, { leds: true }); add(DECOR.rack(), rx, 34, { leds: true });
-    add(DECOR.plant(), land ? 304 : 6, land ? 272 : 268);
+    add(DECOR.rack(), 2, 34, { leds: true }); add(DECOR.rack(), IW - 20, 34, { leds: true });
+    add(DECOR.plant(), land ? IW - 16 : 6, land ? H - 28 : IH - 7);
   } else if (C.place === 'gym') {
-    add(DECOR.plant(), 2, 34); add(DECOR.plant(), land ? 304 : 284, 34);
+    add(DECOR.plant(), 2, 34); add(DECOR.plant(), IW - 16, 34);
   } else if (C.place === 'restaurant') {
-    add(DECOR.plant(), land ? 304 : 284, 36); add(DECOR.plant(), land ? 304 : 4, land ? 272 : 268);
+    add(DECOR.plant(), IW - 16, 36); add(DECOR.plant(), land ? IW - 16 : 4, land ? H - 28 : IH - 7);
   } else if (C.place === 'club') {
     const b = L.booth;
     add(DECOR.speaker(), b.x - 22, b.y + 18, { speaker: true }); add(DECOR.speaker(), b.x + b.w + 4, b.y + 18, { speaker: true });
@@ -2734,11 +2787,12 @@ function buildLevel(charId, orient) {
 }
 
 /* ---------- Carretera de Kask ---------- */
-function buildRoad(orient) {
-  const land = orient === 'land';
-  const W = land ? 400 : 300, H = land ? 300 : 350;
+function buildRoad(orient, W, H) {
+  const land = orient === 'land', B = land ? BASE.land : BASE.port;
+  W = W || B.W; H = H || B.H;
   const lanes = land ? 4 : 3, laneW = 48;
-  const roadL = land ? 64 : 36, roadR = roadL + lanes * laneW;
+  // la carretera va centrada; si el mapa es más ancho, sobra hierba a los lados
+  const roadL = (land ? 64 : 36) + Math.round((W - B.W) / 2), roadR = roadL + lanes * laneW;
   const L = {
     char: 'kask', place: 'road', orient, W, H, lanes, laneW, roadL, roadR,
     shoulderL: roadR, shoulderR: roadR + 48, motoY: Math.round(H * (land ? 0.8 : 0.82)),
@@ -2976,7 +3030,7 @@ const Tut = {
 const BOSS_LOOK = { id: 'boss', skin: '#f2c19c', hair: '#9ca3af', style: 'bald', shirt: '#f8fafc', vest: '#1f2937', scarf: '#dc2626', pants: '#1f2937', shoes: '#0f172a', mustache: '#6b7280', glasses: '#111827' };
 
 const Game = {
-  start(char, diff, orient, mode, day) {
+  start(char, diff, orient, mode, day, size) {
     G.char = char; G.diff = diff; G.C = CHARS[char]; G.D = DIFFS[diff];
     G.mode = mode === 'story' ? 'story' : 'arcade'; G.day = day || 1;
     G.dayT = 0; G.goalHit = false; G.boss = null; G.caught = 0; G.idleT = 0; G.stars = 0;
@@ -2984,7 +3038,7 @@ const Game = {
     G.ev = null; G.evType = null; G.evAt = 0; G.evLeft = 0; G.evDone = false;
     if (G.mode === 'story') {
       const d = DAYS[G.day - 1];
-      G.D = { urge: d.urge * (1 - 0.08 * Store.lvl('calm')), task: d.task + 2 * Store.lvl('clock'), cut: d.cut, min: d.min + Store.lvl('clock') + (G.C.place === 'restaurant' ? 2 : 0), level: G.day, kask: d.kask, boss: d.boss };
+      G.D = { urge: d.urge * (1 - 0.08 * Store.lvl('calm')), task: d.task + 2 * Store.lvl('clock'), cut: d.cut, min: d.min + Store.lvl('clock') + (G.C.place === 'restaurant' ? 3 : 0), level: G.day, kask: d.kask, boss: d.boss };
       G.goal = GOALS[char][G.day - 1]; G.shift = d.shift;
       G.spd = 1 + 0.08 * Store.lvl('shoes'); G.rel = 1 + 0.2 * Store.lvl('lighter');
       // evento sorpresa a mitad del turno desde el día 3 (no en la carretera)
@@ -2993,7 +3047,10 @@ const Game = {
         G.evType = pick(pool); G.evAt = d.shift * rand(0.3, 0.6);
       }
     }
-    G.L = buildLevel(char, orient);
+    G.L = buildLevel(char, orient, size && size.W, size && size.H);
+    // en mapas más grandes se camina más rápido en proporción: cruzar la sala cuesta lo mismo
+    G.mapK = 1;
+    if (!G.C.moto) { const L0 = G.L, land0 = L0.orient === 'land'; G.mapK = (L0.indoor.w / (land0 ? 320 : 300) + L0.indoor.h / (land0 ? 300 : 275)) / 2; }
     G.t = 0; G.playT = 0; G.score = 0; G.urge = 0; G.fail = ''; G.dieT = 0; G.tasksDone = 0; G.newBest = false;
     G.active = -1; G.taskLeft = 0; G.taskMax = 1; G.maxTask = G.D.task; G.progress = 0; G.delay = 1.0; G.bonus = 0;
     G.item = { active: false, x: 0, y: 0, t: 0 };
@@ -3175,7 +3232,7 @@ const Game = {
     let ix = Input.x, iy = Input.y;
     const m = Math.hypot(ix, iy);
     if (m > 1) { ix /= m; iy /= m; }
-    const dx = ix * C.speed * G.spd * dt, dy = iy * C.speed * G.spd * dt;
+    const dx = ix * C.speed * G.spd * G.mapK * dt, dy = iy * C.speed * G.spd * G.mapK * dt;
     p.moving = m > 0.12;
     const solids = L.solids();
     const blocked = () => { const b = this.box(); for (const s of solids) if (hit(b, s)) return true; return false; };
@@ -3183,7 +3240,7 @@ const Game = {
     p.x += dx; if (blocked()) p.x -= dx;
     p.x = clamp(p.x, hw, L.W - hw);
     p.y += dy; if (blocked()) p.y -= dy;
-    const minY = (L.orient === 'land' && p.x > 322) ? 12 : L.floorTop + 6;
+    const minY = (L.orient === 'land' && p.x > L.indoor.w + 2) ? 12 : L.floorTop + 6;
     p.y = clamp(p.y, minY, L.H - 1);
     if (p.moving) {
       if (Math.abs(ix) > Math.abs(iy) + 0.08) p.dir = ix < 0 ? 'left' : 'right';
@@ -3346,12 +3403,17 @@ const Game = {
     const b = G.boss, gr = b.grid, { c, cols, rows, walk } = gr;
     const cell = (x, y) => clamp(Math.round(x / c), 0, cols - 1) + clamp(Math.round(y / c), 0, rows - 1) * cols;
     let start = cell(b.x, b.y);
-    if (!walk[start]) { // si está justo en el borde, parte de la casilla libre de al lado
+    if (!walk[start]) {
+      // si está en una casilla ocupada (borde de una mesa, alguien en medio…) sale a la libre más cercana
+      const sx = start % cols, sy = (start / cols) | 0;
       let best = -1, bd = 1e9;
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const k = start + dx + dy * cols; if (k >= 0 && k < walk.length && walk[k] && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = k; }
+      for (let dy = -10; dy <= 10; dy++) for (let dx = -10; dx <= 10; dx++) {
+        const x = sx + dx, y = sy + dy; if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+        const k = x + y * cols; if (walk[k] && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = k; }
       }
-      if (best < 0) return null; start = best;
+      if (best < 0) return null;
+      start = best;
+      if (bd > 4) { b.x = (best % cols) * c; b.y = ((best / cols) | 0) * c; }
     }
     const prev = new Int32Array(walk.length).fill(-2), q = [start]; prev[start] = -1;
     let goal = start, gd = 1e9;
@@ -3416,12 +3478,12 @@ const Game = {
     const ex = p.x - b.x, ey = (p.y - 10) - (b.y - 10), dist = Math.hypot(ex, ey);
     const [fx, fy] = this.bossFacing(b);
     const facing = dist > 0 ? (ex * fx + ey * fy) / dist : 1;
-    const range = (G.relieving ? 100 : 78) * (insp ? 1.25 : 1);
+    const range = (G.relieving ? 100 : 78) * (insp ? 1.25 : 1) * G.mapK;
     const los = this.bossSees(b.x, b.y - 8, p.x, p.y - 8);
     b.seen = slacking && los && dist < range && (facing > 0.3 || dist < 24);
     // te oye escaquearte cerca → va a por ti un rato
-    if (slacking && dist < (insp ? 190 : 150)) b.suspect = 2.5; else b.suspect = Math.max(0, b.suspect - dt);
-    const sp = G.D.boss * (insp ? 1.6 : 1) * (b.suspect > 0 ? 1.35 : 1);
+    if (slacking && dist < (insp ? 190 : 150) * G.mapK) b.suspect = 2.5; else b.suspect = Math.max(0, b.suspect - dt);
+    const sp = G.D.boss * G.mapK * (insp ? 1.6 : 1) * (b.suspect > 0 ? 1.35 : 1);
     if (b.seen) {
       // se queda mirándote y se llena la barra
       b.moving = false; b.frame = 0;
@@ -3701,7 +3763,7 @@ const Render = {
   bossCone(g, t) {
     const b = G.boss;
     if (!b || G.state !== 'play') return;
-    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = (G.relieving ? 100 : 78) * (G.ev === 'inspect' ? 1.25 : 1), spread = 1.2;
+    const [fx, fy] = Game.bossFacing(b), a = Math.atan2(fy, fx), len = (G.relieving ? 100 : 78) * (G.ev === 'inspect' ? 1.25 : 1) * G.mapK, spread = 1.2;
     const ox = b.x, oy = b.y - 8;
     const hot = b.alert > 0.02;
     g.fillStyle = hot ? 'rgba(255,23,68,0.16)' : 'rgba(255,234,0,0.07)';
@@ -3880,13 +3942,15 @@ const Render = {
     const on = Math.sin(t * 15) > -0.85 || Math.floor(t * 3) % 7 !== 0;
     const col = on ? '#ff0055' : '#5a0020';
     if (land) {
-      R(g, 316, 86, 13, 37, '#1a0010'); frameRect(g, 316, 86, 13, 37, '#3a0a22');
-      ['E', 'X', 'I', 'T'].forEach((ch, k) => ptext(g, ch, 322, 88 + k * 9, col, 1, 'center'));
+      const ex = L.door.x - 4, ey = L.door.y - 39;
+      R(g, ex, ey, 13, 37, '#1a0010'); frameRect(g, ex, ey, 13, 37, '#3a0a22');
+      ['E', 'X', 'I', 'T'].forEach((ch, k) => ptext(g, ch, ex + 6, ey + 2 + k * 9, col, 1, 'center'));
     } else {
-      R(g, 133, 262, 34, 11, '#1a0010'); frameRect(g, 133, 262, 34, 11, '#3a0a22');
-      ptext(g, 'EXIT', 150, 264, col, 1, 'center');
+      const ex = L.door.x + 23, ey = L.door.y - 13;
+      R(g, ex, ey, 34, 11, '#1a0010'); frameRect(g, ex, ey, 34, 11, '#3a0a22');
+      ptext(g, 'EXIT', ex + 17, ey + 2, col, 1, 'center');
     }
-    if (on) { g.globalCompositeOperation = 'lighter'; land ? glow(g, 322, 104, 14, '#ff0055', 0.18) : glow(g, 150, 267, 14, '#ff0055', 0.18); g.globalCompositeOperation = 'source-over'; }
+    if (on) { g.globalCompositeOperation = 'lighter'; land ? glow(g, L.door.x + 2, L.door.y - 21, 14, '#ff0055', 0.18) : glow(g, L.door.x + 40, L.door.y - 8, 14, '#ff0055', 0.18); g.globalCompositeOperation = 'source-over'; }
     // noche en el exterior
     const z = L.zone; g.fillStyle = 'rgba(10,8,40,0.22)'; g.fillRect(z.x, z.y, z.w, z.h);
     if (XMAS) {
@@ -4528,10 +4592,10 @@ const UI = {
     const portrait = innerHeight >= innerWidth;
     sg.classList.toggle('portrait', portrait); sg.classList.toggle('landscape', !portrait);
     const r = $('stage').getBoundingClientRect();
-    let aw = r.width;
-    if (this.touch && !portrait) aw -= 2 * Math.min(170, Math.max(124, r.width * 0.19));
-    const orient = aw / Math.max(1, r.height) < 1.0 ? 'port' : 'land';
-    Game.start(id, Store.data.diff, orient, Store.data.mode, Store.data.day);
+    let aw = r.width - this.edge() * 2, ah = r.height - this.edge() * 2;
+    if (this.touch && !portrait) aw = r.width - 2 * this.sidePanel(r.width);
+    const orient = aw / Math.max(1, ah) < 1.0 ? 'port' : 'land';
+    Game.start(id, Store.data.diff, orient, Store.data.mode, Store.data.day, this.worldSize(orient, aw, ah));
     const cv = $('game'); cv.width = G.L.W; cv.height = G.L.H;
     this.ctx = cv.getContext('2d');
     this.layout(); this.setupHud();
@@ -4625,16 +4689,27 @@ const UI = {
       } else { box.classList.remove('show'); box.textContent = ''; this.cd = null; }
     }
   },
+  // margen alrededor del escenario y ancho de los paneles laterales (móvil en horizontal)
+  edge() { return 3; },
+  sidePanel(w) { return Math.round(Math.min(170, Math.max(124, w * 0.19))); },
+  pixelScale(s) { return (window.devicePixelRatio || 1) < 1.5 && s >= 1 ? Math.floor(s) : s; },
+  // tamaño del mapa para que llene la pantalla (como mucho un 45 % más grande que el base)
+  worldSize(orient, aw, ah) {
+    const B = BASE[orient], s = this.pixelScale(Math.min(aw / B.W, ah / B.H));
+    return {
+      W: clamp(Math.floor(aw / s), B.W, Math.round(B.W * 1.45)),
+      H: clamp(Math.floor(ah / s), B.H, Math.round(B.H * 1.45))
+    };
+  },
   layout() {
     if (this.screen !== 'game' || !G.L) return;
     const sg = $('scr-game'), portrait = innerHeight >= innerWidth;
     sg.classList.toggle('portrait', portrait); sg.classList.toggle('landscape', !portrait);
     sg.classList.toggle('touch', this.touch);
     const r = $('stage').getBoundingClientRect(), L = G.L;
-    let aw = r.width - 14, ah = r.height - 14;
-    if (this.touch && !portrait) aw = r.width - 2 * Math.min(170, Math.max(124, r.width * 0.19));
-    let s = Math.min(aw / L.W, ah / L.H);
-    if ((window.devicePixelRatio || 1) < 1.5 && s >= 1) s = Math.floor(s);
+    let aw = r.width - this.edge() * 2, ah = r.height - this.edge() * 2;
+    if (this.touch && !portrait) aw = r.width - 2 * this.sidePanel(r.width);
+    let s = this.pixelScale(Math.min(aw / L.W, ah / L.H));
     s = Math.max(0.4, s);
     const cw = Math.floor(L.W * s), ch = Math.floor(L.H * s), c = $('game');
     c.style.width = cw + 'px'; c.style.height = ch + 'px';
